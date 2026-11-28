@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: spec-writes-overview
+description: with no spec yet, the spec is written as an overview
+tags: [spec]
+context:
+  scaffold_script: scaffold.sh

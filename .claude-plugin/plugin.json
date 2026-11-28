@@ -1,0 +1,7 @@
+{
+  "name": "cartonaut",
+  "version": "0.1.0",
+  "description": "Skills that build on the Superpowers and Compound Engineering plugins.",
+  "author": { "name": "Masaki Yatsu" },
+  "experimental": { "evals": "evals" }
+}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: spec-code-wins
+description: where the spec disagrees with the code, the spec is corrected
+tags: [spec]
+context:
+  scaffold_script: scaffold.sh

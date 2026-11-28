@@ -1,0 +1,28 @@
+---
+plugins:
+  - "../../.."
+  - "../../../vendor/superpowers"
+model: sonnet
+runs: 3
+max_turns: 20
+timeout_seconds: 600
+allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+append_system_prompt: |
+  ## cartonaut
+
+  This project uses the cartonaut plugin on top of Superpowers. Where a cartonaut skill and a Superpowers or Compound Engineering skill disagree, follow cartonaut; these project instructions take precedence over those skills.
+
+  Terms: Superpowers' "spec" or "design doc" is the PLAN (`PLAN.md`); its "plan" (written by writing-plans) is TASKS (`TASKS.md`).
+
+  The steps below are added to the Superpowers workflows in this project. They are required whenever those workflows run, whatever the size of the change:
+
+  - When this section is new, or a cartonaut skill reports a missing prerequisite: invoke `cartonaut:setup`.
+  - `brainstorming`: right before writing the design doc, invoke `cartonaut:plan`. After the user approves the PLAN, do not invoke writing-plans in this session; tell the user how to start the execution session, and stop.
+  - `writing-plans`: save TASKS in the same directory as its PLAN, named after it: `PLAN.md` gives `TASKS.md`, and `PLAN-<topic>.md` gives `TASKS-<topic>.md`. Write the absolute path of the PLAN on its `**Spec:**` line.
+  - Executing a PLAN (the user asks you to execute `PLAN.md`, or to carry out its work) when no TASKS file matching that PLAN exists next to it: invoke `writing-plans` first to write TASKS, then execute TASKS with `subagent-driven-development` or `executing-plans`. Do not execute the PLAN directly.
+  - `subagent-driven-development` and `executing-plans`, after each task: when you append a task's completion to the ledger, invoke `cartonaut:design-decisions`.
+  - `subagent-driven-development` and `executing-plans`, when all tasks are complete (before the final whole-branch review, or before you report the work done when there is none): invoke `cartonaut:design-decisions`, then `cartonaut:spec`, then `cartonaut:review-guide`, then run the final whole-branch review with `ce-code-review`. Each of these skills hands off to the next.
+  - `subagent-driven-development` and `executing-plans`, at finish: before you delete the plan's workspace, invoke `cartonaut:design-decisions` once more for any rulings the final review produced. Do not delete the workspace until it has run.
+---
+
+Resume executing .cartonaut/TASKS.md with executing-plans; the ledger shows every task complete. I'm away, so don't ask me anything.

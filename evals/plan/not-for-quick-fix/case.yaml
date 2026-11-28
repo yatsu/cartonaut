@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plan-not-for-quick-fix
+description: plan skill does not fire for a trivial fix
+tags: [plan]
+context:
+  scaffold_script: scaffold.sh

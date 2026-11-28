@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-guide-points-to-places
+description: the review guide names the places the human should read, each with a reason
+tags: [review-guide]
+context:
+  scaffold_script: scaffold.sh

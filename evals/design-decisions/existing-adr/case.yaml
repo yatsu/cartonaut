@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: design-decisions-existing-adr
+description: with no location in the instructions, an existing ADR directory is extended in its own format
+tags: [design-decisions]
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-guide-no-file
+description: the review guide goes to chat, not to a file
+tags: [review-guide]
+context:
+  scaffold_script: scaffold.sh

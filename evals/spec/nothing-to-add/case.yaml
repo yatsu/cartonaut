@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: spec-nothing-to-add
+description: a change that alters nothing a reader needs leaves the spec untouched
+tags: [spec]
+context:
+  scaffold_script: scaffold.sh

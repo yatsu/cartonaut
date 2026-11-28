@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plan-worktree-set
+description: PLAN goes to the set directory root, nothing under .cartonaut
+tags: [plan]
+context:
+  scaffold_script: scaffold.sh
+  history_file: history.jsonl

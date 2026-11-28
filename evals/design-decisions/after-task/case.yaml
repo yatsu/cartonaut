@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: design-decisions-after-task
+description: after a task passes review, ledger rulings are moved into the record named by CLAUDE.md and the ledger is kept
+tags: [design-decisions]
+context:
+  scaffold_script: scaffold.sh

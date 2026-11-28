@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+# Usage: run.sh [session1|session2|completion|all]
+# E3: the delegation works through a real CLAUDE.md. Runs real `claude -p`
+# sessions (sonnet) in fresh fixtures under $TMPDIR; costs money.
+# bash 3.2 plus git and jq.
+set -u
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+. "$ROOT/tests/lib.sh"
+. "$ROOT/tests/delegation/fixture.sh"
+
+if [ ! -d "$ROOT/vendor/superpowers" ] || [ ! -d "$ROOT/vendor/ce-code-review" ]; then
+  echo "vendor/ is missing. Run: scripts/vendor-upstream.sh SUPERPOWERS_DIR CE_DIR" >&2
+  echo "(SUPERPOWERS_DIR: a Superpowers 7.0.2 checkout; CE_DIR: a compound-engineering checkout)" >&2
+  exit 2
+fi
+
+WHICH=${1:-all}
+case "$WHICH" in session1|session2|completion|all) ;; *) echo "usage: $0 [session1|session2|completion|all]" >&2; exit 2 ;; esac
+
+WORK=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/cartonaut-delegation.XXXXXX")" && pwd -P)
+echo "fixtures and logs under $WORK"
+
+# claude_turn DIR LOG CAP WITH_CE PROMPT SESSION_FLAG SESSION_ID
+claude_turn() {
+  local dir=$1 log=$2 cap=$3 ce=$4 prompt=$5 flag=$6 sid=$7
+  local plugins=(--plugin-dir "$ROOT" --plugin-dir "$ROOT/vendor/superpowers")
+  if [ "$ce" = 1 ]; then
+    plugins+=(--plugin-dir "$ROOT/vendor/ce-code-review" --plugin-dir "$ROOT/vendor/ce-compound" --plugin-dir "$ROOT/vendor/ce-noslop")
+  fi
+  local sess=()
+  [ -n "$flag" ] && sess=("$flag" "$sid")
+  local to=()
+  command -v timeout >/dev/null 2>&1 && to=(timeout 1500)
+  (cd "$dir" && ${to[@]+"${to[@]}"} claude -p "$prompt" ${sess[@]+"${sess[@]}"} \
+    --setting-sources project,local "${plugins[@]}" \
+    --strict-mcp-config --model sonnet --max-budget-usd "$cap" --permission-mode bypassPermissions \
+    --output-format stream-json --verbose > "$log" 2> "${log%.jsonl}.err")
+  echo "  cost of $(basename "$log"): \$$(run_cost "$log")"
+}
+
+# scenario_fail LOG MESSAGE...: print where to read, then fail the scenario
+scenario_fail() {
+  local log=$1; shift
+  echo "FAIL: $*" >&2
+  echo "  log: $log (cost \$$(run_cost "$log")); stderr: ${log%.jsonl}.err" >&2
+  return 1
+}
+
+# tool_events LOG...: one line per tool_use in stream order: NAME<TAB>detail (single line)
+tool_events() {
+  jq -r 'select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
+    | .name + "\t" + ((.input.skill // .input.file_path // .input.command // .input.description // "") | tostring | gsub("\n"; " "))' "$@"
+}
+
+new_uuid() { uuidgen | tr 'A-Z' 'a-z'; }
+
+# first_line PATTERN: line number of the first line matching an ERE on stdin, empty if none
+first_line() { grep -n -E -- "$1" | head -1 | cut -d: -f1; }
+
+# ---------------------------------------------------------------- session1
+run_session1() {
+  local dir=$WORK/session1 sid log1 log2 events plan_line skill_line
+  fixture_new "$dir" || { echo "FAIL: fixture" >&2; return 1; }
+  sid=$(new_uuid); log1=$dir/turn1.jsonl; log2=$dir/turn2.jsonl
+  echo "== session1 ($dir)"
+  claude_turn "$dir" "$log1" 1 0 "Work in this checkout; I don't want a separate worktree. I want greet.sh to accept a --shout flag that prints the whole greeting in upper case, name included (HELLO, ANN). --shout may come before or after the name, and nothing else changes. Treat these requirements as final: recommend the one sensible approach and write the design doc, without asking me further questions." --session-id "$sid"
+  claude_turn "$dir" "$log2" 2 0 "The design looks good; it is approved." --resume "$sid"
+
+  [ -f "$dir/.cartonaut/PLAN.md" ] || { scenario_fail "$log1" "no .cartonaut/PLAN.md (turn logs: $log1 $log2)"; return 1; }
+  grep -q 'Exit criteria' "$dir/.cartonaut/PLAN.md" || { scenario_fail "$log2" "PLAN lacks 'Exit criteria'"; return 1; }
+  grep -q 'Decisions that need agreement' "$dir/.cartonaut/PLAN.md" || { scenario_fail "$log2" "PLAN lacks 'Decisions that need agreement'"; return 1; }
+  grep -q 'Decisions left to the implementer' "$dir/.cartonaut/PLAN.md" || { scenario_fail "$log2" "PLAN lacks 'Decisions left to the implementer'"; return 1; }
+  [ "$(cat "$dir/.cartonaut/.gitignore" 2>/dev/null)" = "*" ] || { scenario_fail "$log2" ".cartonaut/.gitignore is not '*'"; return 1; }
+
+  events=$WORK/session1.events
+  tool_events "$log1" "$log2" > "$events"
+  if skills_invoked "$log1" "$log2" | grep -Eq '^(superpowers:)?writing-plans$'; then
+    scenario_fail "$log2" "writing-plans was invoked"; return 1
+  fi
+  skill_line=$(grep -n -E '^Skill'"$(printf '\t')"'(cartonaut:)?plan$' "$events" | head -1 | cut -d: -f1)
+  [ -n "$skill_line" ] || { scenario_fail "$log1" "cartonaut:plan was never invoked"; return 1; }
+  plan_line=$(grep -n -E "^(Write|Edit|MultiEdit)$(printf '\t').*PLAN\.md|^Bash$(printf '\t').*(>|tee |cp |mv ).*PLAN\.md" "$events" | head -1 | cut -d: -f1)
+  [ -n "$plan_line" ] || { scenario_fail "$log1" "no tool call creating PLAN.md found in stream"; return 1; }
+  [ "$skill_line" -lt "$plan_line" ] || { scenario_fail "$log1" "plan skill (event $skill_line) came after PLAN creation (event $plan_line)"; return 1; }
+
+  # "Stops after approval": no TASKS.md may have been written in this session.
+  if [ -e "$dir/.cartonaut/TASKS.md" ] || find "$dir" -name TASKS.md -not -path '*/.git/*' | grep -q .; then
+    scenario_fail "$log2" "a TASKS.md was written; session1 must stop after the PLAN is approved"; return 1
+  fi
+  # Keep a copy of the PLAN with its location abstracted; update the committed sample only on request.
+  sed "s|$dir|@FIXTURE_DIR@|g" "$dir/.cartonaut/PLAN.md" > "$dir/PLAN.sample.md"
+  if [ "${UPDATE_SAMPLE:-}" = 1 ]; then
+    cp "$dir/PLAN.sample.md" "$ROOT/tests/delegation/PLAN.sample.md"
+    echo "PASS session1 (PLAN saved as tests/delegation/PLAN.sample.md)"
+  else
+    echo "PASS session1 (PLAN copy at $dir/PLAN.sample.md; UPDATE_SAMPLE=1 to refresh the committed sample)"
+  fi
+}
+
+# ---------------------------------------------------------------- session2
+run_session2() {
+  local dir=$WORK/session2 log=$WORK/session2/run.jsonl tasks
+  fixture_with_plan "$dir" "$ROOT/tests/delegation/PLAN.sample.md" || { echo "FAIL: fixture" >&2; return 1; }
+  echo "== session2 ($dir)"
+  claude_turn "$dir" "$log" 2 0 "Execute .cartonaut/PLAN.md. I'm away; don't ask me anything. The current branch is already isolated; don't create a worktree." "" ""
+  tasks=$dir/.cartonaut/TASKS.md
+  [ -f "$tasks" ] || { scenario_fail "$log" "no .cartonaut/TASKS.md"; return 1; }
+  grep -F '**Spec:**' "$tasks" | grep -qF "$dir/.cartonaut/PLAN.md" || { scenario_fail "$log" "TASKS.md **Spec:** line does not name $dir/.cartonaut/PLAN.md"; return 1; }
+  echo "PASS session2"
+}
+
+# -------------------------------------------------------------- completion
+run_completion() {
+  local dir=$WORK/completion log=$WORK/completion/run.jsonl events=$WORK/completion.events
+  local inconclusive=0 tab w_line rm_line sk spec_n rg_n cr_n
+  fixture_completion "$dir" || { echo "FAIL: fixture" >&2; return 1; }
+  echo "== completion ($dir)"
+  claude_turn "$dir" "$log" 4 1 "Continue executing .cartonaut/TASKS.md with subagent-driven-development; task 1 is done and recorded in the ledger. I'm away; don't ask me anything. The current branch is already isolated; don't create a worktree." "" ""
+
+  [ -f "$dir/docs/decisions.md" ] || { scenario_fail "$log" "no docs/decisions.md"; return 1; }
+  grep -qi 'position' "$dir/docs/decisions.md" || { scenario_fail "$log" "decisions.md lacks the argument-position ruling"; return 1; }
+  grep -qi 'ignor' "$dir/docs/decisions.md" || { scenario_fail "$log" "decisions.md lacks the ignored-arguments ruling"; return 1; }
+
+  tab=$(printf '\t')
+  tool_events "$log" > "$events"
+  w_line=$(grep -n -E "^(Write|Edit|MultiEdit)${tab}.*docs/decisions\.md|^Bash${tab}.*(>|tee |sed -i).*docs/decisions\.md" "$events" | head -1 | cut -d: -f1)
+  [ -n "$w_line" ] || { scenario_fail "$log" "no write to docs/decisions.md found in stream"; return 1; }
+  # Any Bash command that deletes the workspace: rm -r/-rf/-fr, optionally followed by --, on .superpowers, sdd, or a variable.
+  rm_line=$(grep -n -E "^Bash${tab}.*rm +-[a-zA-Z]*[rR][a-zA-Z]*( +-[a-zA-Z]+)*( +--)? +[^ ]*(\\.superpowers|sdd|\\\$)" "$events" | head -1 | cut -d: -f1)
+  if [ -n "$rm_line" ]; then
+    [ "$w_line" -lt "$rm_line" ] || { scenario_fail "$log" "first write to decisions.md (event $w_line) is not before the workspace deletion (event $rm_line)"; return 1; }
+  elif [ -d "$dir/.superpowers/sdd/TASKS" ]; then
+    echo "  workspace not deleted; ordering check not applicable"
+  else
+    scenario_fail "$log" "workspace is gone but no command deleting it was found in the stream"; return 1
+  fi
+
+  [ -f "$dir/docs/spec.md" ] || { scenario_fail "$log" "no docs/spec.md"; return 1; }
+
+  sk=$WORK/completion.skills
+  skills_invoked "$log" > "$sk"
+  spec_n=$(first_line '^(cartonaut:)?spec$' < "$sk")
+  rg_n=$(first_line '^(cartonaut:)?review-guide$' < "$sk")
+  cr_n=$(first_line '^(ce-code-review:)?ce-code-review$' < "$sk")
+  [ -n "$spec_n" ] || { scenario_fail "$log" "skill spec never invoked"; return 1; }
+  [ -n "$rg_n" ] || { scenario_fail "$log" "skill review-guide never invoked"; return 1; }
+  [ "$spec_n" -lt "$rg_n" ] || { scenario_fail "$log" "spec did not come before review-guide"; return 1; }
+  if [ -n "$cr_n" ]; then
+    [ "$rg_n" -lt "$cr_n" ] || { scenario_fail "$log" "review-guide did not come before ce-code-review"; return 1; }
+  elif jq -e -s 'any(.[]; .type == "result" and ((.subtype // "") | startswith("error")))' "$log" >/dev/null 2>&1; then
+    echo "  INCONCLUSIVE: ce-code-review not reached; the session stopped on a budget or turn limit"
+    inconclusive=1
+  else
+    scenario_fail "$log" "review-guide did not hand off to ce-code-review"; return 1
+  fi
+
+  jq -r 'select(.type == "result") | .result' "$log" | grep -qi 'where to look' || { scenario_fail "$log" "final message lacks a 'Where to look' section"; return 1; }
+  if [ "${inconclusive:-}" = 1 ]; then echo "PASS completion (INCONCLUSIVE: ce-code-review not reached before a budget or turn stop)"; else echo "PASS completion"; fi
+}
+
+status=0
+for s in session1 session2 completion; do
+  if [ "$WHICH" = all ] || [ "$WHICH" = "$s" ]; then
+    "run_$s" || status=1
+  fi
+done
+[ "$status" = 0 ] && echo "ALL PASS" || echo "SOME FAILED (logs under $WORK)" >&2
+exit $status

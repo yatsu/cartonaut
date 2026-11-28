@@ -1,0 +1,47 @@
+{
+  "name": "cartonaut",
+  "owner": {
+    "name": "Masaki Yatsu"
+  },
+  "description": "The cartonaut plugin plus the selected Compound Engineering skills it builds on, pinned to compound-engineering-v3.38.3.",
+  "plugins": [
+    {
+      "name": "cartonaut",
+      "description": "Skills that build on the Superpowers and Compound Engineering plugins.",
+      "source": "./"
+    },
+    {
+      "name": "ce-code-review",
+      "description": "compound-engineering: ce-code-review only (multi-persona diff/PR review)",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/EveryInc/compound-engineering-plugin.git",
+        "path": "skills/ce-code-review",
+        "ref": "compound-engineering-v3.38.3",
+        "sha": "fcb5e3adc1890db34f482f73e2449f3c57a2f423"
+      }
+    },
+    {
+      "name": "ce-compound",
+      "description": "compound-engineering: ce-compound only (capture and refresh repo learnings)",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/EveryInc/compound-engineering-plugin.git",
+        "path": "skills/ce-compound",
+        "ref": "compound-engineering-v3.38.3",
+        "sha": "fcb5e3adc1890db34f482f73e2449f3c57a2f423"
+      }
+    },
+    {
+      "name": "ce-noslop",
+      "description": "compound-engineering: ce-noslop only (prose cleanup; ce-code-review routes its findings through it)",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/EveryInc/compound-engineering-plugin.git",
+        "path": "skills/ce-noslop",
+        "ref": "compound-engineering-v3.38.3",
+        "sha": "fcb5e3adc1890db34f482f73e2449f3c57a2f423"
+      }
+    }
+  ]
+}

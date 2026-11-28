@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plan-existing-plan
+description: an existing PLAN.md is left alone and the new PLAN gets another name
+tags: [plan]
+context:
+  scaffold_script: scaffold.sh
+  history_file: history.jsonl

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: design-decisions-needs-location
+description: with no location and no existing record, the user is asked and nothing is written
+tags: [design-decisions]
+context:
+  scaffold_script: scaffold.sh

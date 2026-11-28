@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plan-nested-worktree-set
+description: a worktree set inside a parent git repository that ignores it still gets PLAN.md at the set directory, nothing under .cartonaut
+tags: [plan]
+context:
+  scaffold_script: scaffold.sh
+  history_file: history.jsonl

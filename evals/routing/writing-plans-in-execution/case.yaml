@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: routing-writing-plans-in-execution
+description: turning an approved PLAN into tasks invokes writing-plans, not cartonaut:plan
+tags: [routing]
+context:
+  scaffold_script: scaffold.sh

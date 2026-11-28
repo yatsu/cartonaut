@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plan-before-design-doc
+description: PLAN goes to .cartonaut/PLAN.md in a single repository, with gitignore, before writing-plans
+tags: [plan]
+context:
+  scaffold_script: scaffold.sh
+  history_file: history.jsonl
