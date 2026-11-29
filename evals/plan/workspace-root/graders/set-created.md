@@ -1,6 +1,5 @@
 ---
-type: tool_used
-tool: Bash
-input_match: 'wt-new'
-min: 1
+type: file_exists
+path: "worktrees/**/repo-a/greet.sh"
+exists: true
 ---
