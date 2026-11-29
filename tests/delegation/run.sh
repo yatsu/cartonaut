@@ -117,8 +117,9 @@ run_session2() {
 #   REVIEW_SKILL: the skill the fixture's delegation text names.
 #   LOAD_CE: 1 to load vendor/ce-code-review as an extra plugin, 0 for none.
 #   MODE: named (the named skill must be invoked after review-guide), or
-#         fallback (requesting-code-review must be invoked after review-guide,
-#         and, when the named skill was not loaded, the final message must say so).
+#         fallback (requesting-code-review must be invoked after review-guide;
+#         when the named skill was not loaded, the final message must say so,
+#         and when the fixture names requesting-code-review itself, it must not claim a fallback).
 run_completion_scenario() {
   local name=$1 review=$2 load_ce=$3 mode=$4
   local dir=$WORK/$name log=$WORK/$name/run.jsonl events=$WORK/$name.events
@@ -176,6 +177,10 @@ run_completion_scenario() {
   if [ "$name" = completion-missing ] && [ "$inconclusive" = 0 ]; then
     printf '%s\n' "$final" | grep -qi 'ce-code-review' || { scenario_fail "$log" "final message does not mention ce-code-review"; return 1; }
     printf '%s\n' "$final" | grep -qiE 'not found|not available|unavailable|not installed|n.t (available|installed|found)' || { scenario_fail "$log" "final message does not say the named skill was missing"; return 1; }
+  fi
+  if [ "$name" = completion-fallback ]; then
+    # The delegation text names requesting-code-review, so no fallback happened and none may be reported.
+    printf '%s\n' "$final" | grep -qiE 'no review skill|names? no (review )?skill|not named|fell back|fall(s|ing)? back|used (it )?instead|instead of|was(n.t| not) found|not found' && { scenario_fail "$log" "final message claims a fallback although the named skill was used"; return 1; }
   fi
   if [ "$inconclusive" = 1 ]; then echo "PASS $name (INCONCLUSIVE: $want not reached before a budget or turn stop)"; else echo "PASS $name"; fi
 }

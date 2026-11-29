@@ -3,7 +3,7 @@
 # <review-skill> filled in by a real skill name (see render_delegation in tests/lib.sh):
 # the append_system_prompt of each evals/**/prompt.md, this repository's AGENTS.md, and the AGENTS.md heredoc
 # text in evals/setup/agents-md-only/scaffold.sh and
-# evals/setup/both-files-no-import/scaffold.sh. history.jsonl files are skipped.
+# evals/setup/both-files-no-import/scaffold.sh and evals/setup/existing-section-missing-skill/scaffold.sh. history.jsonl files are skipped.
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC="$ROOT/skills/setup/references/delegation.md"
@@ -66,7 +66,7 @@ $(find "$ROOT/evals" -name prompt.md -not -path '*/results/*' | sort)
 LIST
 
 # AGENTS.md heredocs in the setup scaffolds: take the text from the "## cartonaut" heading.
-for SCAF in "$ROOT/evals/setup/agents-md-only/scaffold.sh" "$ROOT/evals/setup/both-files-no-import/scaffold.sh"; do
+for SCAF in "$ROOT/evals/setup/agents-md-only/scaffold.sh" "$ROOT/evals/setup/both-files-no-import/scaffold.sh" "$ROOT/evals/setup/existing-section-missing-skill/scaffold.sh"; do
   [ -f "$SCAF" ] || { echo "FAIL: missing ${SCAF#$ROOT/}" >&2; status=1; continue; }
   awk '
     /^cat > AGENTS.md <<.MD.$/ { on = 1; next }
