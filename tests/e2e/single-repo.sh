@@ -107,7 +107,7 @@ SPEC
     echo
     echo "A tiny command-line to-do list."
     echo
-    cat "$ROOT/skills/setup/references/delegation.md"
+    render_delegation ce-code-review
     echo
     echo 'The spec is `docs/spec.md`. Design decisions are recorded in `docs/decisions.md`.'
     echo 'The user works in this checkout and does not use a separate worktree.'

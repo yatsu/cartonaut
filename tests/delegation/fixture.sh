@@ -22,7 +22,7 @@ fixture_new() {
       echo
       echo "A tiny greeting script."
       echo
-      cat "$ROOT/skills/setup/references/delegation.md"
+      render_delegation ce-code-review
       echo
       echo 'Design decisions are recorded in `docs/decisions.md`. The human-facing spec is `docs/spec.md`.'
     } > CLAUDE.md

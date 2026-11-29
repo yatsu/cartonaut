@@ -1,19 +1,34 @@
 #!/usr/bin/env bash
-# Every copy of skills/setup/references/delegation.md must match it exactly:
+# Every copy of skills/setup/references/delegation.md must match it exactly, with
+# <review-skill> filled in by a real skill name (see render_delegation in tests/lib.sh):
 # the append_system_prompt of each evals/**/prompt.md, this repository's AGENTS.md, and the AGENTS.md heredoc
 # text in evals/setup/agents-md-only/scaffold.sh and
 # evals/setup/both-files-no-import/scaffold.sh. history.jsonl files are skipped.
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SRC="$ROOT/skills/setup/references/delegation.md"
+. "$ROOT/tests/lib.sh"
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/delegation-copies.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 status=0
+# Text of the template line before <review-skill> (up to the opening backtick of the skill name).
+PREFIX=$(awk '{ i = index($0, "<review-skill>"); if (i) { print substr($0, 1, i - 2); exit } }' "$SRC")
 
 [ -f "$SRC" ] || { echo "FAIL: missing $SRC" >&2; exit 1; }
 
 check() { # file extracted-copy
-  if diff -u "$SRC" "$2" > "$TMP/diff" 2>&1; then
+  # The copy must name a real review skill on the line that holds the placeholder in the template.
+  local name
+  name=$(awk -v pre="$PREFIX" '
+    index($0, pre) > 0 { rest = substr($0, index($0, pre) + length(pre)); if (match(rest, /^`[a-z0-9:-]+`/)) print substr(rest, 2, RLENGTH - 2); exit }
+  ' "$2")
+  if [ -z "$name" ]; then
+    echo "FAIL: no review skill name in the review clause: $1" >&2
+    status=1
+    return
+  fi
+  render_delegation "$name" > "$TMP/expected" || { status=1; return; }
+  if diff -u "$TMP/expected" "$2" > "$TMP/diff" 2>&1; then
     echo "ok: $1"
   else
     echo "FAIL: delegation text differs: $1" >&2
@@ -71,6 +86,13 @@ if [ -f "$AG" ]; then
   count=$((count + 1))
 else
   echo "FAIL: missing AGENTS.md" >&2; status=1
+fi
+
+# Self-check: a copy holding the raw template (placeholder unfilled) must FAIL.
+cp "$SRC" "$TMP/raw"
+if ( status=0; check "self-check raw template" "$TMP/raw"; exit "$status" ) >/dev/null 2>&1; then
+  echo "FAIL: self-check: a raw-template copy was accepted" >&2
+  status=1
 fi
 
 [ "$count" -ge 2 ] || { echo "FAIL: found too few copies ($count)" >&2; status=1; }

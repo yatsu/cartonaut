@@ -27,6 +27,7 @@ for b in "$TMP"/block.*; do
 done
 [ "$found" -eq 1 ] || fail "README has no fenced block equal to skills/setup/references/delegation.md"
 
+assert_grep '`<review-skill>`' "$README"
 assert_grep 'claude plugin marketplace add' "$README"
 assert_grep 'claude plugin install cartonaut@cartonaut' "$README"
 assert_grep 'claude plugin install ce-code-review@cartonaut' "$README"
