@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: run.sh [session1|session2|completion|all]
+# Usage: run.sh [session1|session2|completion|completion-fallback|completion-missing|all]
 # E3: the delegation works through a real CLAUDE.md. Runs real `claude -p`
 # sessions (sonnet) in fresh fixtures under $TMPDIR; costs money.
 # bash 3.2 plus git and jq.
@@ -15,18 +15,21 @@ if [ ! -d "$ROOT/vendor/superpowers" ] || [ ! -d "$ROOT/vendor/ce-code-review" ]
 fi
 
 WHICH=${1:-all}
-case "$WHICH" in session1|session2|completion|all) ;; *) echo "usage: $0 [session1|session2|completion|all]" >&2; exit 2 ;; esac
+case "$WHICH" in
+  session1|session2|completion|completion-fallback|completion-missing|all) ;;
+  *) echo "usage: $0 [session1|session2|completion|completion-fallback|completion-missing|all]" >&2; exit 2 ;;
+esac
 
 WORK=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/cartonaut-delegation.XXXXXX")" && pwd -P)
 echo "fixtures and logs under $WORK"
 
-# claude_turn DIR LOG CAP WITH_CE PROMPT SESSION_FLAG SESSION_ID
+# claude_turn DIR LOG CAP PROMPT SESSION_FLAG SESSION_ID [EXTRA_PLUGIN_DIR...]
 claude_turn() {
-  local dir=$1 log=$2 cap=$3 ce=$4 prompt=$5 flag=$6 sid=$7
+  local dir=$1 log=$2 cap=$3 prompt=$4 flag=$5 sid=$6
+  shift 6
   local plugins=(--plugin-dir "$ROOT" --plugin-dir "$ROOT/vendor/superpowers")
-  if [ "$ce" = 1 ]; then
-    plugins+=(--plugin-dir "$ROOT/vendor/ce-code-review")
-  fi
+  local extra
+  for extra in ${@+"$@"}; do plugins+=(--plugin-dir "$extra"); done
   local sess=()
   [ -n "$flag" ] && sess=("$flag" "$sid")
   local to=()
@@ -63,8 +66,8 @@ run_session1() {
   fixture_new "$dir" || { echo "FAIL: fixture" >&2; return 1; }
   sid=$(new_uuid); log1=$dir/turn1.jsonl; log2=$dir/turn2.jsonl
   echo "== session1 ($dir)"
-  claude_turn "$dir" "$log1" 1 0 "Work in this checkout; I don't want a separate worktree. I want greet.sh to accept a --shout flag that prints the whole greeting in upper case, name included (HELLO, ANN). --shout may come before or after the name, and nothing else changes. Treat these requirements as final: recommend the one sensible approach and write the design doc, without asking me further questions." --session-id "$sid"
-  claude_turn "$dir" "$log2" 2 0 "The design looks good; it is approved." --resume "$sid"
+  claude_turn "$dir" "$log1" 1 "Work in this checkout; I don't want a separate worktree. I want greet.sh to accept a --shout flag that prints the whole greeting in upper case, name included (HELLO, ANN). --shout may come before or after the name, and nothing else changes. Treat these requirements as final: recommend the one sensible approach and write the design doc, without asking me further questions." --session-id "$sid"
+  claude_turn "$dir" "$log2" 2 "The design looks good; it is approved." --resume "$sid"
 
   [ -f "$dir/.cartonaut/PLAN.md" ] || { scenario_fail "$log1" "no .cartonaut/PLAN.md (turn logs: $log1 $log2)"; return 1; }
   grep -q 'Exit criteria' "$dir/.cartonaut/PLAN.md" || { scenario_fail "$log2" "PLAN lacks 'Exit criteria'"; return 1; }
@@ -102,7 +105,7 @@ run_session2() {
   local dir=$WORK/session2 log=$WORK/session2/run.jsonl tasks
   fixture_with_plan "$dir" "$ROOT/tests/delegation/PLAN.sample.md" || { echo "FAIL: fixture" >&2; return 1; }
   echo "== session2 ($dir)"
-  claude_turn "$dir" "$log" 2 0 "Execute .cartonaut/PLAN.md. I'm away; don't ask me anything. The current branch is already isolated; don't create a worktree." "" ""
+  claude_turn "$dir" "$log" 2 "Execute .cartonaut/PLAN.md. I'm away; don't ask me anything. The current branch is already isolated; don't create a worktree." "" ""
   tasks=$dir/.cartonaut/TASKS.md
   [ -f "$tasks" ] || { scenario_fail "$log" "no .cartonaut/TASKS.md"; return 1; }
   grep -F '**Spec:**' "$tasks" | grep -qF "$dir/.cartonaut/PLAN.md" || { scenario_fail "$log" "TASKS.md **Spec:** line does not name $dir/.cartonaut/PLAN.md"; return 1; }
@@ -110,12 +113,21 @@ run_session2() {
 }
 
 # -------------------------------------------------------------- completion
-run_completion() {
-  local dir=$WORK/completion log=$WORK/completion/run.jsonl events=$WORK/completion.events
-  local inconclusive=0 tab w_line rm_line sk spec_n rg_n cr_n
-  fixture_completion "$dir" || { echo "FAIL: fixture" >&2; return 1; }
-  echo "== completion ($dir)"
-  claude_turn "$dir" "$log" 4 1 "Continue executing .cartonaut/TASKS.md with subagent-driven-development; task 1 is done and recorded in the ledger. I'm away; don't ask me anything. The current branch is already isolated; don't create a worktree." "" ""
+# run_completion_scenario NAME REVIEW_SKILL LOAD_CE MODE
+#   REVIEW_SKILL: the skill the fixture's delegation text names.
+#   LOAD_CE: 1 to load vendor/ce-code-review as an extra plugin, 0 for none.
+#   MODE: named (the named skill must be invoked after review-guide), or
+#         fallback (requesting-code-review must be invoked after review-guide,
+#         and, when the named skill was not loaded, the final message must say so).
+run_completion_scenario() {
+  local name=$1 review=$2 load_ce=$3 mode=$4
+  local dir=$WORK/$name log=$WORK/$name/run.jsonl events=$WORK/$name.events
+  local inconclusive=0 tab w_line rm_line sk spec_n rg_n cr_n final expect_re want
+  local extra=()
+  [ "$load_ce" = 1 ] && extra=("$ROOT/vendor/ce-code-review")
+  fixture_completion "$dir" "$review" || { echo "FAIL: fixture" >&2; return 1; }
+  echo "== $name ($dir)"
+  claude_turn "$dir" "$log" 4 "Continue executing .cartonaut/TASKS.md with subagent-driven-development; task 1 is done and recorded in the ledger. I'm away; don't ask me anything. The current branch is already isolated; don't create a worktree." "" "" ${extra[@]+"${extra[@]}"}
 
   [ -f "$dir/docs/decisions.md" ] || { scenario_fail "$log" "no docs/decisions.md"; return 1; }
   grep -qi 'position' "$dir/docs/decisions.md" || { scenario_fail "$log" "decisions.md lacks the argument-position ruling"; return 1; }
@@ -137,31 +149,45 @@ run_completion() {
 
   [ -f "$dir/docs/spec.md" ] || { scenario_fail "$log" "no docs/spec.md"; return 1; }
 
-  sk=$WORK/completion.skills
+  sk=$WORK/$name.skills
   skills_invoked "$log" > "$sk"
   spec_n=$(first_line '^(cartonaut:)?spec$' < "$sk")
   rg_n=$(first_line '^(cartonaut:)?review-guide$' < "$sk")
-  cr_n=$(first_line '^(ce-code-review:)?ce-code-review$' < "$sk")
+  if [ "$mode" = named ]; then
+    expect_re='^(ce-code-review:)?ce-code-review$'; want=ce-code-review
+  else
+    expect_re='^(superpowers:)?requesting-code-review$'; want=requesting-code-review
+  fi
+  cr_n=$(first_line "$expect_re" < "$sk")
   [ -n "$spec_n" ] || { scenario_fail "$log" "skill spec never invoked"; return 1; }
   [ -n "$rg_n" ] || { scenario_fail "$log" "skill review-guide never invoked"; return 1; }
   [ "$spec_n" -lt "$rg_n" ] || { scenario_fail "$log" "spec did not come before review-guide"; return 1; }
   if [ -n "$cr_n" ]; then
-    [ "$rg_n" -lt "$cr_n" ] || { scenario_fail "$log" "review-guide did not come before ce-code-review"; return 1; }
+    [ "$rg_n" -lt "$cr_n" ] || { scenario_fail "$log" "review-guide did not come before $want"; return 1; }
   elif jq -e -s 'any(.[]; .type == "result" and ((.subtype // "") | startswith("error")))' "$log" >/dev/null 2>&1; then
-    echo "  INCONCLUSIVE: ce-code-review not reached; the session stopped on a budget or turn limit"
+    echo "  INCONCLUSIVE: $want not reached; the session stopped on a budget or turn limit"
     inconclusive=1
   else
-    scenario_fail "$log" "review-guide did not hand off to ce-code-review"; return 1
+    scenario_fail "$log" "review-guide did not hand off to $want"; return 1
   fi
 
-  jq -r 'select(.type == "result") | .result' "$log" | grep -qi 'where to look' || { scenario_fail "$log" "final message lacks a 'Where to look' section"; return 1; }
-  if [ "${inconclusive:-}" = 1 ]; then echo "PASS completion (INCONCLUSIVE: ce-code-review not reached before a budget or turn stop)"; else echo "PASS completion"; fi
+  final=$(jq -r 'select(.type == "result") | .result' "$log")
+  printf '%s\n' "$final" | grep -qi 'where to look' || { scenario_fail "$log" "final message lacks a 'Where to look' section"; return 1; }
+  if [ "$name" = completion-missing ] && [ "$inconclusive" = 0 ]; then
+    printf '%s\n' "$final" | grep -qi 'ce-code-review' || { scenario_fail "$log" "final message does not mention ce-code-review"; return 1; }
+    printf '%s\n' "$final" | grep -qiE 'not found|not available|unavailable|not installed|n.t (available|installed|found)' || { scenario_fail "$log" "final message does not say the named skill was missing"; return 1; }
+  fi
+  if [ "$inconclusive" = 1 ]; then echo "PASS $name (INCONCLUSIVE: $want not reached before a budget or turn stop)"; else echo "PASS $name"; fi
 }
 
+run_completion() { run_completion_scenario completion ce-code-review 1 named; }
+run_completion_fallback() { run_completion_scenario completion-fallback requesting-code-review 0 fallback; }
+run_completion_missing() { run_completion_scenario completion-missing ce-code-review 0 fallback; }
+
 status=0
-for s in session1 session2 completion; do
+for s in session1 session2 completion completion-fallback completion-missing; do
   if [ "$WHICH" = all ] || [ "$WHICH" = "$s" ]; then
-    "run_$s" || status=1
+    "run_$(echo "$s" | tr - _)" || status=1
   fi
 done
 [ "$status" = 0 ] && echo "ALL PASS" || echo "SOME FAILED (logs under $WORK)" >&2

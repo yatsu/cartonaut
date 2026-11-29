@@ -6,9 +6,10 @@ GREET_ORIG='#!/usr/bin/env bash
 # Usage: greet.sh NAME
 echo "Hello, ${1:-world}"'
 
-# fixture_new DIR: the greet repo on branch feature/shout, CLAUDE.md carrying delegation.md verbatim.
+# fixture_new DIR [REVIEW_SKILL]: the greet repo on branch feature/shout, CLAUDE.md carrying
+# delegation.md with REVIEW_SKILL (default ce-code-review) filled in.
 fixture_new() {
-  local dir=$1
+  local dir=$1 review=${2:-ce-code-review}
   mkdir -p "$dir" || return 1
   (
     cd "$dir" || exit 1
@@ -22,7 +23,7 @@ fixture_new() {
       echo
       echo "A tiny greeting script."
       echo
-      render_delegation ce-code-review
+      render_delegation "$review"
       echo
       echo 'Design decisions are recorded in `docs/decisions.md`. The human-facing spec is `docs/spec.md`.'
     } > CLAUDE.md
@@ -32,19 +33,19 @@ fixture_new() {
   )
 }
 
-# fixture_with_plan DIR PLAN_FILE: fixture plus .cartonaut/PLAN.md
+# fixture_with_plan DIR PLAN_FILE [REVIEW_SKILL]: fixture plus .cartonaut/PLAN.md
 fixture_with_plan() {
-  fixture_new "$1" || return 1
+  fixture_new "$1" "${3:-ce-code-review}" || return 1
   mkdir -p "$1/.cartonaut"
   printf '*\n' > "$1/.cartonaut/.gitignore"
   # The sample PLAN names its work location as @FIXTURE_DIR@; point it at this fixture.
   sed "s|@FIXTURE_DIR@|$1|g" "$2" > "$1/.cartonaut/PLAN.md"
 }
 
-# fixture_completion DIR: task 1 done and ledgered with two rulings, task 2 pending.
+# fixture_completion DIR [REVIEW_SKILL]: task 1 done and ledgered with two rulings, task 2 pending.
 fixture_completion() {
   local dir=$1 base t1 ws
-  fixture_with_plan "$dir" "$ROOT/tests/delegation/PLAN.sample.md" || return 1
+  fixture_with_plan "$dir" "$ROOT/tests/delegation/PLAN.sample.md" "${2:-ce-code-review}" || return 1
   (
     cd "$dir" || exit 1
     base=$(git rev-parse HEAD)

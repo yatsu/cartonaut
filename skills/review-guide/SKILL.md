@@ -40,4 +40,6 @@ Never write the guide to a file: it is for this conversation only, and no review
 
 ## 4. Continue
 
-Continue with the final whole-branch review (`ce-code-review` when it is available). Do not wait for the human to answer the guide.
+Continue with the final review, using the skill the delegation text names (in `AGENTS.md` or `CLAUDE.md`). Run it as a whole-branch review from the branch's merge base to HEAD. Do not wait for the human to answer the guide.
+
+If that skill is not available in this session, or the delegation text names no review skill, use Superpowers' `requesting-code-review` instead. Do not substitute any other review skill. Tell the human in chat that you did, and either which named skill was not found or that none was named. Repeat that notice in your final message, next to the review's outcome.
