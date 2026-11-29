@@ -26,7 +26,8 @@ finish_order_verdict() {
   local events=$1 review_re=$2 stopped=$3
   local r d x
   r=$(_skill_line_after "$events" "$review_re" 0)
-  x=$(grep -n -E -- "$WORKSPACE_DELETE_RE" "$events" 2>/dev/null | head -1 | cut -d: -f1)
+  # Only a deletion after the review counts: an earlier `rm -rf "$TMP/..."` of scratch files is not the workspace.
+  x=$(grep -n -E -- "$WORKSPACE_DELETE_RE" "$events" 2>/dev/null | cut -d: -f1 | awk -v r="${r:-0}" '$1 > r { print; exit }')
   if [ -z "$r" ]; then
     if [ "$stopped" = 1 ]; then
       echo "INCONCLUSIVE: the final review was not reached before a budget or turn stop"; return 2

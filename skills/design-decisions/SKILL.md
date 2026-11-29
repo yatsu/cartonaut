@@ -61,4 +61,4 @@ Never delete the workspace or the ledger. Deleting it is the executing skill's j
 
 ## 7. Hand off
 
-When you were invoked because all tasks are complete and spec has not run yet in this session, continue by invoking `spec` next. When you were invoked after a single task, or at finish after the final review (whether or not you wrote anything), do not hand off.
+When you were invoked at finish, after the final review, do not hand off, whether or not you wrote anything and even if `spec` has not run in this session (a resumed session may not have run it). When you were invoked after a single task, do not hand off. Otherwise, when you were invoked because all tasks are complete and spec has not run yet in this session, continue by invoking `spec` next.

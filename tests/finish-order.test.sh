@@ -46,6 +46,7 @@ check "empty, finished" FAIL 1 "$NAMED" 0
 check "empty, stopped" INCONCLUSIVE 2 "$NAMED" 1
 check "fallback review" PASS 0 "$FALLBACK" 0 'Skill superpowers:requesting-code-review' 'Skill cartonaut:design-decisions'
 check "a non-Skill event mentioning the review is not R" FAIL 1 "$NAMED" 0 'Bash echo ce-code-review' 'Skill cartonaut:design-decisions'
+check "unrelated rm before the review" PASS 0 "$NAMED" 0 'Bash rm -rf $TMP/scratch' 'Skill ce-code-review' 'Skill cartonaut:design-decisions' "$RM"
 
 RUN=$ROOT/tests/delegation/run.sh
 grep -Eq '^\. .*finish-order\.sh' "$RUN" || fail "run.sh does not source finish-order.sh"

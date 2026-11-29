@@ -145,6 +145,7 @@ When upgrading Superpowers, change `SP_VERSION` in `scripts/vendor-upstream.sh`,
 
 - the ledger where an executing skill appends a task's completion;
 - the deletion of the plan's workspace;
+- where the plan workspace is created (the `sdd-workspace` script of `subagent-driven-development`), which the README and the spec state;
 - the `**Spec:**` line of a TASKS file, from which executors read the PLAN path;
 - the names of the Superpowers skills Cartonaut refers to.
 
