@@ -4,7 +4,7 @@ This repository is Cartonaut, a Claude Code plugin of five skills that runs on t
 
 ## Documents
 
-- The human-facing spec is `docs/spec.md`. It does not exist yet; `cartonaut:spec` creates it the first time it runs.
+- The human-facing spec is `docs/spec.md`.
 - Design decisions are recorded in `docs/design-doc.md`, the Design Doc.
 - "Design Doc" here means that record. In the delegation text below, Superpowers' "design doc" means the PLAN, which is a different document: written before implementation and never committed.
 - Write repository documents, skills, comments and commit messages in English.
