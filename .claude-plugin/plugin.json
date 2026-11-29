@@ -1,7 +1,9 @@
 {
   "name": "cartonaut",
   "version": "0.1.0",
-  "description": "Skills that build on the Superpowers plugin; ce-code-review is the recommended reviewer.",
+  "description": "A Claude Code plugin built on Superpowers. A disposable plan with exit criteria is agreed before the work; a human-facing spec and a design-decision record grow as the work goes, and the code wins when they disagree. It also tells a person which parts of a change to read before the final review",
   "author": { "name": "Masaki Yatsu" },
+  "homepage": "https://github.com/yatsu/cartonaut",
+  "repository": "https://github.com/yatsu/cartonaut",
   "experimental": { "evals": "evals" }
 }
