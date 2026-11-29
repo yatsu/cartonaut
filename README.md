@@ -61,7 +61,7 @@ The reasons behind Cartonaut's design, and the alternatives that were rejected, 
 
 ### Completion order
 
-When all tasks are complete, the executing skill runs `design-decisions`, then `spec`, then `review-guide`, then the final review with the skill the instruction text names. Each skill hands off to the next. `design-decisions` also runs after each task, and once more before the plan's workspace is deleted.
+When all tasks are complete, the executing skill runs `design-decisions`, then `spec`, then `review-guide`, then the final review with the skill the instruction text names. Each skill hands off to the next. `design-decisions` also runs after each task. Once the final review and its fixes are done, the executing skill invokes it once more before the plan's workspace is deleted. That call is unconditional: `design-decisions` decides whether anything is left to record, and writes nothing when it finds none.
 
 The review guide is printed in chat and repeated in the final message under "Where to look". It is never written to a file.
 
@@ -117,7 +117,8 @@ The steps below are added to the Superpowers workflows in this project. They are
 ## Where documents go
 
 - Single repository: the PLAN and TASKS live in `.cartonaut/`, which holds its own `.gitignore` and is never committed.
-- Worktree set (a directory with two or more git working trees directly below it, even when a parent repository contains the directory, for example in a directory it ignores; submodules of a repository do not count): the PLAN and TASKS live in the set directory.
+- Worktree set (the directory holding the working trees a change touches, of any number of repositories): the PLAN and TASKS live in the set directory. The project's instructions define it when they say where work happens and how that place is made. Without such instructions, Cartonaut treats a directory with two or more git working trees directly below it as a set, even when a parent repository contains the directory, for example in a directory it ignores; submodules do not count.
+- The plan workspace (the ledger, task briefs and review packages) is kept by Superpowers' executing skill in `.superpowers/sdd/<TASKS basename>/`, at the root of the git repository the executing session runs in, and is git-ignored. In a worktree set that is one of the repositories' working trees. It is deleted at finish, after `design-decisions` has run.
 - The specification and the decision record go where the project's instructions say. Otherwise they match existing documents, and failing that Cartonaut asks you. It never picks a location by itself.
 - The language of those documents follows the project's instructions.
 
@@ -127,6 +128,8 @@ The pins live in two places, and this README does not repeat them:
 
 - `scripts/vendor-upstream.sh`: `SP_VERSION` for Superpowers, and `CE_VERSION` and `CE_SHA` for Compound Engineering.
 - `.claude-plugin/marketplace.json`: the `ref` (tag) and `sha` (that tag's commit) of the Compound Engineering entry.
+
+The plugin's own version is in `.claude-plugin/plugin.json` and moves whenever a skill or the instruction text changes. The instruction text lives in your project, so after updating Cartonaut, a project set up with an earlier text replaces its `## cartonaut` section by hand with the current block above; `cartonaut:setup` reports which review skill an existing section names but never rewrites it. Version 0.1.1 changes the finish step (the last `design-decisions` call is unconditional) and how `plan` finds the work location.
 
 To bump the Compound Engineering pin:
 
