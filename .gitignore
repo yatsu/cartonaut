@@ -4,3 +4,5 @@ evals/results/
 # Session files that eval runs write next to a case; only history.jsonl is kept.
 evals/*/*/*.jsonl
 !evals/*/*/history.jsonl
+# Session directories (named by session ID) that eval runs leave in a case, e.g. <id>/subagents/.
+evals/*/*/*-*-*-*-*/
