@@ -1,3 +1,6 @@
 vendor/
 evals/results/
 .superpowers
+# Session files that eval runs write next to a case; only history.jsonl is kept.
+evals/*/*/*.jsonl
+!evals/*/*/history.jsonl
