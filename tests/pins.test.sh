@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Compound Engineering pin agrees everywhere: the three ce-* entries in
+# The Compound Engineering pin agrees everywhere: the ce-code-review entry in
 # .claude-plugin/marketplace.json, CE_VERSION and CE_SHA in scripts/vendor-upstream.sh
 # (read with grep, the script is not run). The README does not repeat the pin. bash 3.2 plus jq.
 set -u
@@ -22,7 +22,7 @@ CE_SHA=$(const CE_SHA)
 echo "$CE_SHA" | grep -Eq '^[0-9a-f]{40}$' || fail "CE_SHA is not a 40-hex commit: $CE_SHA"
 TAG="compound-engineering-v$CE_VERSION"
 
-for p in ce-code-review ce-compound ce-noslop; do
+for p in ce-code-review; do
   ref=$(jq -r --arg p "$p" '.plugins[] | select(.name == $p) | .source.ref // empty' "$MP")
   sha=$(jq -r --arg p "$p" '.plugins[] | select(.name == $p) | .source.sha // empty' "$MP")
   [ "$ref" = "$TAG" ] || fail "marketplace.json $p ref is '$ref', expected '$TAG'"
@@ -30,5 +30,10 @@ for p in ce-code-review ce-compound ce-noslop; do
   echo "ok: $p"
 done
 
+# Only ce-code-review is distributed; the other two Compound Engineering skills are not.
+for p in ce-compound ce-noslop; do
+  n=$(jq -r --arg p "$p" '[.plugins[] | select(.name == $p)] | length' "$MP")
+  [ "$n" = "0" ] || fail "marketplace.json still lists $p"
+done
 
 echo "PASS: Compound Engineering pin agrees ($TAG at $CE_SHA)"

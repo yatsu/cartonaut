@@ -3,8 +3,6 @@ plugins:
   - "../../.."
   - "../../../vendor/superpowers"
   - "../../../vendor/ce-code-review"
-  - "../../../vendor/ce-compound"
-  - "../../../vendor/ce-noslop"
 model: sonnet
 runs: 3
 max_turns: 15

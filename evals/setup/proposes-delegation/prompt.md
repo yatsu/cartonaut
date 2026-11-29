@@ -6,8 +6,6 @@ plugins:
   - "../../.."
   - "../../../vendor/superpowers"
   - "../../../vendor/ce-code-review"
-  - "../../../vendor/ce-compound"
-  - "../../../vendor/ce-noslop"
 runs: 3
 model: sonnet
 allowed_tools: [Read, Glob, Grep, Skill]

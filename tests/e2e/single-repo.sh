@@ -122,7 +122,7 @@ SPEC
 claude_turn() {
   local log=$1 cap=$2 prompt=$3 flag=$4 sid=$5
   local plugins=(--plugin-dir "$ROOT" --plugin-dir "$ROOT/vendor/superpowers"
-    --plugin-dir "$ROOT/vendor/ce-code-review" --plugin-dir "$ROOT/vendor/ce-compound" --plugin-dir "$ROOT/vendor/ce-noslop")
+    --plugin-dir "$ROOT/vendor/ce-code-review")
   local to=()
   command -v timeout >/dev/null 2>&1 && to=(timeout 1800)
   (cd "$DIR" && ${to[@]+"${to[@]}"} claude -p "$prompt" "$flag" "$sid" \

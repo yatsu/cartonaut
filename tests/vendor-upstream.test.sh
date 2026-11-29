@@ -31,8 +31,9 @@ head_before="$(git -C "$CE" rev-parse HEAD)"
 "$SCRIPT" "$SP" "$CE" >/dev/null || fail "script failed with reference clones"
 assert_file "$ROOT/vendor/superpowers/skills/brainstorming/SKILL.md"
 assert_file "$ROOT/vendor/ce-code-review/skills/ce-code-review/SKILL.md"
-assert_file "$ROOT/vendor/ce-compound/.claude-plugin/plugin.json"
-assert_grep '"3.38.3"' "$ROOT/vendor/ce-noslop/.claude-plugin/plugin.json"
+assert_grep '"3.38.3"' "$ROOT/vendor/ce-code-review/.claude-plugin/plugin.json"
+[ ! -e "$ROOT/vendor/ce-compound" ] || fail "vendor/ce-compound exists"
+[ ! -e "$ROOT/vendor/ce-noslop" ] || fail "vendor/ce-noslop exists"
 
 # (b) wrong Superpowers version
 tmp="$(mktemp -d)"

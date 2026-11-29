@@ -68,9 +68,9 @@ The review guide is printed in chat and repeated in the final message under "Whe
 ## Prerequisites
 
 - Superpowers v7, from its marketplace.
-- Three Compound Engineering skills, `ce-code-review`, `ce-compound` and `ce-noslop`, from this marketplace.
+- Recommended: the Compound Engineering skill `ce-code-review`, from this marketplace.
 
-This marketplace offers those three skills one by one instead of the whole Compound Engineering plugin. The whole plugin brings six skills that overlap with Superpowers, and Cartonaut needs only these three.
+This marketplace offers that skill by itself instead of the whole Compound Engineering plugin. The whole plugin brings six skills that overlap with Superpowers, and Cartonaut needs only this one.
 
 The versions Cartonaut is written and tested against are pinned in `scripts/vendor-upstream.sh` and, for Compound Engineering, in `.claude-plugin/marketplace.json`. A newer Superpowers may move the points Cartonaut depends on; see "Versions and upgrading".
 
@@ -81,9 +81,9 @@ claude plugin install superpowers@claude-plugins-official
 claude plugin marketplace add <this repository: a git URL or a local path>
 claude plugin install cartonaut@cartonaut
 claude plugin install ce-code-review@cartonaut
-claude plugin install ce-compound@cartonaut
-claude plugin install ce-noslop@cartonaut
 ```
+
+If you installed `ce-compound` or `ce-noslop` from this marketplace earlier, they are no longer updated from it. You can uninstall them if you do not want them: `claude plugin uninstall ce-compound@cartonaut`, `claude plugin uninstall ce-noslop@cartonaut`.
 
 Replace `<this repository: a git URL or a local path>` with where you got this repository. That placeholder is for you to fill in; Cartonaut never fills it in for you. Once the marketplace is added, `claude plugin marketplace list` shows where `cartonaut` was added from; `cartonaut:setup` reads it from there when it has to tell you how to install a missing skill.
 

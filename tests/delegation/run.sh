@@ -25,7 +25,7 @@ claude_turn() {
   local dir=$1 log=$2 cap=$3 ce=$4 prompt=$5 flag=$6 sid=$7
   local plugins=(--plugin-dir "$ROOT" --plugin-dir "$ROOT/vendor/superpowers")
   if [ "$ce" = 1 ]; then
-    plugins+=(--plugin-dir "$ROOT/vendor/ce-code-review" --plugin-dir "$ROOT/vendor/ce-compound" --plugin-dir "$ROOT/vendor/ce-noslop")
+    plugins+=(--plugin-dir "$ROOT/vendor/ce-code-review")
   fi
   local sess=()
   [ -n "$flag" ] && sess=("$flag" "$sid")

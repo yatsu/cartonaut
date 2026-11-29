@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# E6: add this repository as a marketplace and install cartonaut plus the three
-# Compound Engineering skills from it, then check `claude plugin list`.
+# E6: add this repository as a marketplace and install cartonaut plus ce-code-review
+# from it, then check `claude plugin list`.
 # Every claude command runs with CLAUDE_CONFIG_DIR and HOME set to a fresh temp dir,
 # so the real Claude Code config and installed plugins are never touched.
 # First probes GitHub for the pinned Compound Engineering tag: prints SKIPPED and
@@ -41,13 +41,13 @@ echo "ok: $ref is at $sha"
 out=$(cc plugin marketplace add "$ROOT") || fail "marketplace add" "$out"
 echo "ok: marketplace add"
 
-for p in cartonaut ce-code-review ce-compound ce-noslop; do
+for p in cartonaut ce-code-review; do
   out=$(cc plugin install "$p@cartonaut") || fail "install $p" "$out"
   echo "ok: install $p"
 done
 
 list=$(cc plugin list) || fail "plugin list" "$list"
-for p in cartonaut ce-code-review ce-compound ce-noslop; do
+for p in cartonaut ce-code-review; do
   echo "$list" | grep -q "$p@cartonaut" || fail "plugin list lacks $p@cartonaut" "$list"
 done
-echo "PASS: all four plugins installed from the marketplace"
+echo "PASS: both plugins installed from the marketplace"

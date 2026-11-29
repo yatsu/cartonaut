@@ -29,8 +29,9 @@ done
 
 assert_grep 'claude plugin marketplace add' "$README"
 assert_grep 'claude plugin install cartonaut@cartonaut' "$README"
-for s in ce-code-review ce-compound ce-noslop; do
-  assert_grep "claude plugin install $s@cartonaut" "$README"
+assert_grep 'claude plugin install ce-code-review@cartonaut' "$README"
+for s in ce-compound ce-noslop; do
+  if grep -qF "claude plugin install $s@cartonaut" "$README"; then fail "README still installs $s"; fi
 done
 
 echo "PASS: README checks"

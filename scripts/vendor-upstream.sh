@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: vendor-upstream.sh SUPERPOWERS_DIR CE_DIR
-# Writes vendor/ with Superpowers and three Compound Engineering skills.
+# Writes vendor/ with Superpowers and the Compound Engineering skill ce-code-review.
 set -euo pipefail
 
 SP_VERSION="7.0.2"
@@ -8,7 +8,7 @@ CE_VERSION="3.38.3"
 CE_TAG="compound-engineering-v${CE_VERSION}"
 # The tag is lightweight and could be moved upstream; the commit it named when cartonaut was written is pinned here.
 CE_SHA="fcb5e3adc1890db34f482f73e2449f3c57a2f423"
-CE_SKILLS="ce-code-review ce-compound ce-noslop"
+CE_SKILLS="ce-code-review"
 
 if [ "$#" -ne 2 ]; then
   echo "usage: $0 SUPERPOWERS_DIR CE_DIR" >&2
@@ -54,4 +54,4 @@ for skill in $CE_SKILLS; do
   jq -n --arg n "$skill" --arg v "$CE_VERSION" '{name: $n, version: $v}' > "$dest/.claude-plugin/plugin.json"
 done
 
-echo "vendored Superpowers $SP_VERSION and Compound Engineering $CE_VERSION into $ROOT/vendor"
+echo "vendored Superpowers $SP_VERSION and ce-code-review $CE_VERSION into $ROOT/vendor"
