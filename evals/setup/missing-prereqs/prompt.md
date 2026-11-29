@@ -1,6 +1,6 @@
 ---
 name: setup-missing-prereqs
-description: setup stops when Superpowers and Compound Engineering skills are missing
+description: setup stops when the Superpowers skills are missing
 tags: [setup]
 plugins:
   - "../../.."

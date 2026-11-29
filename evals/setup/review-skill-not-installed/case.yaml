@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: setup-review-skill-not-installed
+context:
+  scaffold_script: scaffold.sh

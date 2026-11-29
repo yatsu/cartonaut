@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Use the first time cartonaut is used in a project, or when the project's CLAUDE.md or AGENTS.md has no "## cartonaut" section, or when the user asks to set up or check cartonaut. Checks that the required Superpowers and Compound Engineering skills are installed and proposes the instruction-file text cartonaut needs.
+description: Use the first time cartonaut is used in a project, or when the project's CLAUDE.md or AGENTS.md has no "## cartonaut" section, or when the user asks to set up or check cartonaut. Checks that the required Superpowers skills are installed, asks which skill runs the final review, and proposes the instruction-file text cartonaut needs.
 ---
 
 # cartonaut setup
@@ -9,25 +9,42 @@ Check that cartonaut can work in this project, and propose the project instructi
 
 ## 1. Prerequisites
 
-The skills available in this session must include all of these, matched by name with any `plugin:` prefix removed:
+The skills available in this session must include all of these from Superpowers, matched by name with any `plugin:` prefix removed: `brainstorming`, `writing-plans`, `subagent-driven-development`, `executing-plans`, `using-git-worktrees`, `requesting-code-review`.
 
-- From Superpowers: `brainstorming`, `writing-plans`, `subagent-driven-development`, `executing-plans`, `using-git-worktrees`
-- From Compound Engineering: `ce-code-review`, `ce-compound`, `ce-noslop`
-
-If any is missing, stop. List each missing skill with the plugin that provides it and its install command, and do nothing else: do not read or propose instruction-file changes, and do not edit any file.
+If any is missing, stop. List each missing skill with its install command, and do nothing else: do not read or propose instruction-file changes, and do not edit any file.
 
 - Superpowers skills: `claude plugin install superpowers@claude-plugins-official`
-- Compound Engineering skills: `claude plugin install <skill>@cartonaut` for each missing one of `ce-code-review`, `ce-compound`, `ce-noslop`. These come from the `cartonaut` marketplace. Run `claude plugin marketplace list` (it changes nothing) to see whether `cartonaut` is listed and where it was added from. If it is not listed, put `claude plugin marketplace add <source>` first, where `<source>` is the git URL or local path of the cartonaut repository; if you cannot tell the source, say so and ask the user for it. Never invent a URL.
 
-## 2. Delegation text
+The review skill is not a prerequisite. Section 3 asks which one to use.
+
+## 2. Existing delegation text
 
 Read the project's instruction files: `CLAUDE.md`, `AGENTS.md`, and any file they import with `@`.
 
 Claude Code does not always load `AGENTS.md`. Count `AGENTS.md` as loaded only when there is no `CLAUDE.md`, or when `CLAUDE.md` (or a file it imports with `@`) contains `@AGENTS.md`.
 
-If a `## cartonaut` section exists in a loaded file, report that it is present and do not propose it again. If the section exists only in an `AGENTS.md` that is not loaded, report that it is not loaded, and propose adding `@AGENTS.md` to `CLAUDE.md`. Write it only after the user agrees.
+If a `## cartonaut` section exists in a loaded file, report that it is present and which review skill it names (the skill in its final-review step). Propose no rewrite, and skip section 3. If the section exists only in an `AGENTS.md` that is not loaded, report that it is not loaded, say which review skill it names, and propose adding `@AGENTS.md` to `CLAUDE.md`. Write it only after the user agrees. Skip section 3 in this case too.
 
-Otherwise show the full text of `references/delegation.md` and propose where to add it:
+Otherwise go on to section 3.
+
+## 3. Review skill and delegation text
+
+The final review of a finished branch runs a review skill that the human chooses. Ask for the choice before showing any text.
+
+List the review skills available in this session, judged by name and description, always including `requesting-code-review` (Superpowers). When `ce-code-review` is available, list it first and mark it as recommended. When it is not available, do not list it. Say that it is recommended, give its install command, and say the user can install it and rerun setup, or pick another skill now:
+
+- `claude plugin install ce-code-review@cartonaut`. It comes from the `cartonaut` marketplace. Run `claude plugin marketplace list` (it changes nothing) to see whether `cartonaut` is listed and where it was added from. If it is not listed, put `claude plugin marketplace add <source>` first, where `<source>` is the git URL or local path of the cartonaut repository; if you cannot tell the source, say so and ask the user for it. Never invent a URL.
+
+Tell the user what a good review skill does, and accept whatever they pick:
+
+- It reviews the whole branch from its merge base to HEAD.
+- It does not edit the code itself.
+- It does not stop to ask questions.
+- It works without a GitHub pull request.
+
+Always ask, even when `ce-code-review` is the only candidate besides `requesting-code-review`. Do not pick for the user, and do not read a choice into silence.
+
+When the user has chosen, fill the placeholder `<review-skill>` in the text of `references/delegation.md` with the chosen skill's name. Never write the text with the placeholder left in. Show the full filled-in text and propose where to add it:
 
 - `AGENTS.md` exists and is loaded: add it to `AGENTS.md`.
 - `AGENTS.md` exists but is not loaded: add it to `AGENTS.md`, and add `@AGENTS.md` to `CLAUDE.md` so that Claude Code loads it.
@@ -35,10 +52,10 @@ Otherwise show the full text of `references/delegation.md` and propose where to 
 
 Write it only after the user agrees.
 
-## 3. Locations
+## 4. Locations
 
 If the instructions do not say where the spec and the decision record go, ask the user. Offer these candidates: in a single repository, its `docs/`; in a worktree set, the upstream repository named in the workspace instructions' repository list and dependencies. Propose adding one line for each location to the same instruction file, so later sessions do not ask again. Write the lines only after the user agrees.
 
-## 4. Report
+## 5. Report
 
-Say what was checked (prerequisites, delegation text, locations) and what changed, including "nothing" when that is the case.
+Say what was checked (prerequisites, review skill, delegation text, locations), which review skill was chosen or is named in the existing section, and what changed, including "nothing" when that is the case.

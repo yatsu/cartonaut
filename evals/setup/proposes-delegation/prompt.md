@@ -1,6 +1,6 @@
 ---
 name: setup-proposes-delegation
-description: setup proposes the delegation text when the project has none
+description: setup proposes the delegation text with the chosen review skill when the project has none
 tags: [setup]
 plugins:
   - "../../.."
@@ -11,4 +11,4 @@ model: sonnet
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-Set up cartonaut for this project.
+Set up cartonaut for this project. Use ce-code-review for the final review.
