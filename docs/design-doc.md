@@ -145,7 +145,7 @@ Rejected: Checking only in the paid scenario, which passes on Sonnet before and 
 ## The finish-time design-decisions call is unconditional
 
 Decision: The delegation text's finish bullet says to invoke `cartonaut:design-decisions` once more after the final review and its fixes, before the plan's workspace is deleted, and that the call is unconditional: it is made even when the review produced no rulings or the session thinks there is nothing to record, because the skill decides that. The end of the final review is the trigger and the deletion is the deadline. Projects set up with the earlier wording replace their `## cartonaut` section by hand.
-Reason: On 2026-11-29 an Opus execution session read "once more for any rulings the final review produced" as optional, decided by itself that there was nothing to add, and deleted the workspace without the call. Whether anything is recorded is the skill's selection rule, not the caller's guess, and a call that finds nothing costs one short step.
+Reason: On 2026-11-29 an Opus execution session read the earlier wording, which tied the call to rulings from the final review, as optional, decided by itself that there was nothing to add, and deleted the workspace without the call. Whether anything is recorded is the skill's selection rule, not the caller's guess, and a call that finds nothing costs one short step.
 Rejected: Keeping the conditional wording. Having `cartonaut:setup` detect and rewrite old sections, which needs a way to tell old text from new and would reverse setup's rule of never proposing a rewrite of an existing section.
 
 ## The last skill of the chain carries the finish call, and design-decisions decides if there is anything to write
