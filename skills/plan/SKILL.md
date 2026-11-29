@@ -12,6 +12,7 @@ Run this once the user has approved the design and brainstorming is about to wri
 Start with the project's instructions. Read the instruction files in effect for the start directory yourself (`CLAUDE.md`, `AGENTS.md`, and any file they import with `@`), and do not rely on what you remember of them. If they say where a change's work happens and how that place is made, follow them. A sentence that only mentions directories, without saying where a change's work happens, is not such a rule.
 
 - If the place they define is a directory holding the repositories' working trees, it is a worktree set, whatever the number of repositories. Sections 2 and 3 take the worktree-set branch. If the session started outside it, for example at the workspace root, §2 applies.
+- If the place they define is one repository, it is a single repository, and sections 2 and 3 take that branch.
 - If they also say where the PLAN goes, that overrides §3.
 
 Only when the instructions define no work location, look at the directory the session started in, and take the first of these that applies:
