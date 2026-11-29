@@ -25,7 +25,7 @@ The code shows what was done, not why, what it costs, or what was rejected. A ru
 
 Drop process-only rulings, such as commit trailers and review bookkeeping. Say which candidates you dropped and why, one line each.
 
-When no candidates are left, because there were none or every one was dropped, write nothing and commit nothing: say "nothing to add to the record" with one line on why, skip steps 4 to 6, and go to step 7, which still decides whether to hand off. Never create an empty commit or a duplicate entry.
+When no candidates are left, because there were none or every one was dropped, write nothing and commit nothing: say "nothing to add to the record" with one line on why, skip steps 4 and 5 (step 6 still applies), and go to step 7, which still decides whether to hand off. Never create an empty commit or a duplicate entry.
 
 ## 4. Find the record
 
