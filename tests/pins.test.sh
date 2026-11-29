@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The Compound Engineering pin agrees everywhere: the three ce-* entries in
 # .claude-plugin/marketplace.json, CE_VERSION and CE_SHA in scripts/vendor-upstream.sh
-# (read with grep, the script is not run), and the README. bash 3.2 plus jq.
+# (read with grep, the script is not run). The README does not repeat the pin. bash 3.2 plus jq.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
@@ -9,10 +9,8 @@ ROOT="$(cd "$HERE/.." && pwd)"
 
 MP="$ROOT/.claude-plugin/marketplace.json"
 SCRIPT="$ROOT/scripts/vendor-upstream.sh"
-README="$ROOT/README.md"
 assert_file "$MP"
 assert_file "$SCRIPT"
-assert_file "$README"
 
 # const NAME: the value of a NAME="..." line in the vendoring script
 const() { grep -E "^$1=\"[^\"]*\"$" "$SCRIPT" | head -1 | sed -E "s/^$1=\"([^\"]*)\"$/\\1/"; }
@@ -32,8 +30,5 @@ for p in ce-code-review ce-compound ce-noslop; do
   echo "ok: $p"
 done
 
-grep -qF "$TAG" "$README" || fail "README does not mention $TAG"
-grep -qF "$CE_SHA" "$README" || fail "README does not mention $CE_SHA"
-echo "ok: README"
 
 echo "PASS: Compound Engineering pin agrees ($TAG at $CE_SHA)"

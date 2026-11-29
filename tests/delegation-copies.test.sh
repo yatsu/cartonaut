@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every copy of skills/setup/references/delegation.md must match it exactly:
-# the append_system_prompt of each evals/**/prompt.md, and the AGENTS.md heredoc
+# the append_system_prompt of each evals/**/prompt.md, this repository's AGENTS.md, and the AGENTS.md heredoc
 # text in evals/setup/agents-md-only/scaffold.sh and
 # evals/setup/both-files-no-import/scaffold.sh. history.jsonl files are skipped.
 set -u
@@ -62,6 +62,16 @@ for SCAF in "$ROOT/evals/setup/agents-md-only/scaffold.sh" "$ROOT/evals/setup/bo
   check "${SCAF#$ROOT/}" "$TMP/copy"
   count=$((count + 1))
 done
+
+# This repository's own AGENTS.md: the "## cartonaut" section runs to the end of the file.
+AG="$ROOT/AGENTS.md"
+if [ -f "$AG" ]; then
+  awk '/^## cartonaut$/ { go = 1 } go { print }' "$AG" > "$TMP/copy"
+  check "AGENTS.md" "$TMP/copy"
+  count=$((count + 1))
+else
+  echo "FAIL: missing AGENTS.md" >&2; status=1
+fi
 
 [ "$count" -ge 2 ] || { echo "FAIL: found too few copies ($count)" >&2; status=1; }
 [ "$status" -eq 0 ] && echo "PASS: $count copies match"

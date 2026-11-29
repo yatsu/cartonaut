@@ -1,10 +1,51 @@
-# cartonaut
+# Cartonaut
 
-cartonaut is a Claude Code plugin that adds five skills on top of Superpowers (v7.0.2) and three Compound Engineering skills (v3.38.3). It grows a specification and a record of design decisions while the work is done, and tells the human which parts of the change to read.
+Cartonaut is a Claude Code plugin that runs on top of Superpowers and three Compound Engineering skills. It exists to change how the plan, the tasks and the spec are handled, so that they fit one way of developing with an AI: a disposable plan agreed on before the work, a task breakdown kept next to it, and a human-facing specification and a record of design decisions that grow while the work is done. It also tells a person which parts of a change to read.
 
-It does not replace anything those plugins do. Requirements dialogue, task breakdown, execution, TDD and debugging stay with Superpowers. Code review and capturing learnings stay with Compound Engineering.
+## How Cartonaut approaches development
 
-## What cartonaut adds
+- **The specification grows with the work.** A specification cannot be settled in full before implementation starts, so it is not written up front. It is built with the AI as the work goes, and corrected whenever it and the code disagree; the code wins.
+- **A specification is still needed apart from the code.** A person needs it to grasp the design and the implementation quickly. It says what the code cannot say at a glance: what the system does, its parts, and the contracts between them. It does not copy the code.
+- **Design decisions are kept apart from the specification.** Each one is recorded with its reason and the alternatives that were rejected, because the code shows what was done but not why.
+- **A disposable plan fixes the purpose and the exit criteria.** The plan is agreed on before implementation and thrown away afterwards. What lasts goes into the specification and the decision record.
+- **People review and understand the important parts.** An AI review does not replace a person reading the places that matter, so Cartonaut tells the person where those places are and why.
+- **What other plugins already do, they keep doing.** Requirements dialogue, task breakdown, execution, TDD and debugging come from Superpowers, and code review from Compound Engineering.
+- **Not every change earns a document.** A record or a spec statement is written only when a future reader could not recover it from the code and the existing documents.
+
+The name means a navigator who keeps adding to the chart while sailing. The specification is the chart, the decision record is the logbook, and the plan is the itinerary.
+
+### Where Superpowers' handling differs
+
+Superpowers treats these documents as steps toward the code. Its design doc, which it also calls the spec, agrees on the design before implementation, has no exit-criteria section, and is committed as a lasting document. Its plan breaks that design into tasks. The decisions made during execution are recorded as rulings in a ledger, which is deleted with the plan's workspace when the work finishes. Cartonaut treats the design doc and the plan as disposable, and keeps what should last in a specification and a decision record that are written as the work goes. Neither Superpowers nor Compound Engineering tells a person which parts of a change to review, so Cartonaut adds that too.
+
+## How it differs from using Superpowers directly
+
+Cartonaut changes how some Superpowers documents are named, stored and used. The delegation text below makes these changes, and it takes precedence over the Superpowers skills.
+
+- **The design doc becomes the PLAN.**
+    - Superpowers alone: `brainstorming` writes a design doc to `docs/superpowers/specs/` and commits it.
+    - With Cartonaut: The design doc is the PLAN. `cartonaut:plan` sets its sections, including exit criteria and two lists of decisions: those that need the user's agreement and those left to the implementer. It is saved as `PLAN.md` (or `PLAN-<topic>.md`) in `.cartonaut/` or the worktree set's directory, and never committed.
+- **Agreeing and executing are separate sessions.**
+    - Superpowers alone: After the design doc is approved, `brainstorming` goes straight on to `writing-plans` in the same session.
+    - With Cartonaut: The session stops once the PLAN is approved and tells the user how to start an execution session. Agreeing on the purpose and carrying it out happen in separate sessions.
+- **The plan becomes TASKS.**
+    - Superpowers alone: `writing-plans` saves the plan to `docs/superpowers/plans/`.
+    - With Cartonaut: The plan is TASKS. It is saved next to its PLAN and named after it (`PLAN-<topic>.md` gives `TASKS-<topic>.md`), and its `**Spec:**` line holds the PLAN's absolute path. Asked to execute a PLAN that has no TASKS, the agent runs `writing-plans` first.
+- **Rulings are kept.**
+    - Superpowers alone: Rulings live in the ledger and are deleted with the plan's workspace at finish.
+    - With Cartonaut: `cartonaut:design-decisions` moves them into the project's decision record after each task, when all tasks are complete, and once more before the workspace is deleted.
+- **A spec of the finished system.**
+    - Superpowers alone: The word "spec" means the design doc, and there is no document describing the finished system.
+    - With Cartonaut: The spec is a separate, permanent, human-facing document that `cartonaut:spec` creates and updates when the work completes.
+- **The final review.**
+    - Superpowers alone: The final whole-branch review uses Superpowers' own reviewer.
+    - With Cartonaut: The final review runs with Compound Engineering's `ce-code-review`, after `cartonaut:review-guide` has told the person where to look.
+
+Everything else is unchanged: requirements dialogue, worktrees, TDD, debugging, subagent execution and the per-task reviews stay with Superpowers.
+
+Of the three Compound Engineering skills, Cartonaut invokes only `ce-code-review` at a set point. `ce-compound` and `ce-noslop` are prerequisites, and they fire on their own triggers.
+
+## What Cartonaut adds
 
 | Skill                        | What it does                                                                                                                                               |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,7 +57,7 @@ It does not replace anything those plugins do. Requirements dialogue, task break
 
 Terms: Superpowers' "spec" or "design doc" is the PLAN (`PLAN.md`). Its "plan", written by `writing-plans`, is TASKS (`TASKS.md`).
 
-The reasons behind cartonaut's design, and the alternatives that were rejected, are in [docs/decisions.md](docs/decisions.md).
+The reasons behind Cartonaut's design, and the alternatives that were rejected, are in the Design Doc, [docs/design-doc.md](docs/design-doc.md).
 
 ### Completion order
 
@@ -26,10 +67,12 @@ The review guide is printed in chat and repeated in the final message under "Whe
 
 ## Prerequisites
 
-- Superpowers 7.0.2, from its marketplace.
+- Superpowers v7, from its marketplace.
 - Three Compound Engineering skills, `ce-code-review`, `ce-compound` and `ce-noslop`, from this marketplace.
 
-This marketplace offers those three skills one by one instead of the whole Compound Engineering plugin. The whole plugin brings six skills that overlap with Superpowers, and cartonaut needs only these three.
+This marketplace offers those three skills one by one instead of the whole Compound Engineering plugin. The whole plugin brings six skills that overlap with Superpowers, and Cartonaut needs only these three.
+
+The versions Cartonaut is written and tested against are pinned in `scripts/vendor-upstream.sh` and, for Compound Engineering, in `.claude-plugin/marketplace.json`. A newer Superpowers may move the points Cartonaut depends on; see "Versions and upgrading".
 
 ## Install
 
@@ -42,7 +85,7 @@ claude plugin install ce-compound@cartonaut
 claude plugin install ce-noslop@cartonaut
 ```
 
-Replace `<this repository: a git URL or a local path>` with where you got this repository. That placeholder is for you to fill in; cartonaut never fills it in for you. Once the marketplace is added, `claude plugin marketplace list` shows where `cartonaut` was added from; `cartonaut:setup` reads it from there when it has to tell you how to install a missing skill.
+Replace `<this repository: a git URL or a local path>` with where you got this repository. That placeholder is for you to fill in; Cartonaut never fills it in for you. Once the marketplace is added, `claude plugin marketplace list` shows where `cartonaut` was added from; `cartonaut:setup` reads it from there when it has to tell you how to install a missing skill.
 
 Then, in your project, start a session and ask for `cartonaut:setup`. It checks the skills above and shows the text to add to your instruction file.
 
@@ -74,29 +117,32 @@ The steps below are added to the Superpowers workflows in this project. They are
 
 - Single repository: the PLAN and TASKS live in `.cartonaut/`, which holds its own `.gitignore` and is never committed.
 - Worktree set (a directory with two or more git working trees directly below it, even when a parent repository contains the directory, for example in a directory it ignores; submodules of a repository do not count): the PLAN and TASKS live in the set directory.
-- The specification and the decision record go where the project's instructions say. Otherwise they match existing documents, and failing that cartonaut asks you. It never picks a location by itself.
+- The specification and the decision record go where the project's instructions say. Otherwise they match existing documents, and failing that Cartonaut asks you. It never picks a location by itself.
 - The language of those documents follows the project's instructions.
 
 ## Versions and upgrading
 
-Superpowers is pinned to 7.0.2. The Compound Engineering skills are pinned to tag `compound-engineering-v3.38.3`, commit `fcb5e3adc1890db34f482f73e2449f3c57a2f423` (the `sha` field in `.claude-plugin/marketplace.json`).
+The pins live in two places, and this README does not repeat them:
+
+- `scripts/vendor-upstream.sh`: `SP_VERSION` for Superpowers, and `CE_VERSION` and `CE_SHA` for Compound Engineering.
+- `.claude-plugin/marketplace.json`: the `ref` (tag) and `sha` (that tag's commit) of each Compound Engineering entry.
 
 To bump the Compound Engineering pin:
 
 1. Change `ref` and `sha` for all three entries in `.claude-plugin/marketplace.json`.
-2. Change the version, tag and commit at the top of `scripts/vendor-upstream.sh`, and the versions in this README.
+2. Change `CE_VERSION` and `CE_SHA` at the top of `scripts/vendor-upstream.sh`.
 3. Rerun the vendoring script with a Superpowers checkout and a Compound Engineering checkout, then rerun the tests below.
 
 ```bash
 scripts/vendor-upstream.sh SUPERPOWERS_DIR CE_DIR
 ```
 
-When upgrading Superpowers, recheck the points cartonaut depends on:
+When upgrading Superpowers, change `SP_VERSION` in `scripts/vendor-upstream.sh`, rerun the vendoring script and the tests, and recheck the points Cartonaut depends on:
 
 - the ledger where an executing skill appends a task's completion;
 - the deletion of the plan's workspace;
 - the `**Spec:**` line of a TASKS file, from which executors read the PLAN path;
-- the names of the Superpowers skills cartonaut refers to.
+- the names of the Superpowers skills Cartonaut refers to.
 
 ## Tests
 
@@ -114,7 +160,7 @@ claude plugin validate .
 REPOS_DIR=/path/to/checkouts bash tests/vendor-upstream.test.sh
 ```
 
-`tests/pins.test.sh` checks that the Compound Engineering tag and commit agree in `.claude-plugin/marketplace.json`, `scripts/vendor-upstream.sh` and this README.
+`tests/pins.test.sh` checks that the Compound Engineering tag and commit agree in `.claude-plugin/marketplace.json` and `scripts/vendor-upstream.sh`.
 
 `tests/install/run.sh` installs the four plugins into a throwaway Claude Code config, so your own config and plugins are untouched. It first checks that GitHub has the pinned tag at the pinned commit. It prints SKIPPED and exits 0 only when claude is missing or GitHub cannot be reached; a wrong tag or commit, or any later install failure, is a FAIL.
 

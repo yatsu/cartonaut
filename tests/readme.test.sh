@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# E6: the README carries the delegation text verbatim in a fenced block, the target
-# versions, and the install commands. bash 3.2 plus awk.
+# E6: the README carries the delegation text verbatim in a fenced block and the
+# install commands. Versions are not repeated in it; tests/pins.test.sh checks the pins. bash 3.2 plus awk.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
@@ -27,8 +27,6 @@ for b in "$TMP"/block.*; do
 done
 [ "$found" -eq 1 ] || fail "README has no fenced block equal to skills/setup/references/delegation.md"
 
-assert_grep '7\.0\.2' "$README"
-assert_grep 'compound-engineering-v3\.38\.3' "$README"
 assert_grep 'claude plugin marketplace add' "$README"
 assert_grep 'claude plugin install cartonaut@cartonaut' "$README"
 for s in ce-code-review ce-compound ce-noslop; do

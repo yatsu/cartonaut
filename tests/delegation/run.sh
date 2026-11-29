@@ -10,7 +10,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 
 if [ ! -d "$ROOT/vendor/superpowers" ] || [ ! -d "$ROOT/vendor/ce-code-review" ]; then
   echo "vendor/ is missing. Run: scripts/vendor-upstream.sh SUPERPOWERS_DIR CE_DIR" >&2
-  echo "(SUPERPOWERS_DIR: a Superpowers 7.0.2 checkout; CE_DIR: a compound-engineering checkout)" >&2
+  echo "(SUPERPOWERS_DIR: a Superpowers checkout at SP_VERSION in scripts/vendor-upstream.sh; CE_DIR: a compound-engineering checkout)" >&2
   exit 2
 fi
 

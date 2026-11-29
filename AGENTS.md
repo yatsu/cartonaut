@@ -1,0 +1,48 @@
+# Agent Instructions
+
+This repository is Cartonaut, a Claude Code plugin of five skills that runs on top of Superpowers and three Compound Engineering skills. The README says what it does and how to install and test it. [docs/concepts.md](docs/concepts.md) defines the terms, [docs/coding-standards.md](docs/coding-standards.md) holds the review criteria, and [docs/design-doc.md](docs/design-doc.md) records why things are the way they are.
+
+## Documents
+
+- The human-facing spec is `docs/spec.md`. It does not exist yet; `cartonaut:spec` creates it the first time it runs.
+- Design decisions are recorded in `docs/design-doc.md`, the Design Doc.
+- "Design Doc" here means that record. In the delegation text below, Superpowers' "design doc" means the PLAN, which is a different document: written before implementation and never committed.
+- Write repository documents, skills, comments and commit messages in English.
+- Write the project's name as "Cartonaut" in prose. Keep the lowercase `cartonaut` in identifiers, paths and commands, such as `cartonaut:setup`, `.cartonaut/` and `cartonaut@cartonaut`, and in the delegation text, which is shipped as it is.
+
+## Layout
+
+- `skills/`: the five skills. `skills/setup/references/delegation.md` is the source of the delegation text.
+- `.claude-plugin/`: the plugin manifest and the marketplace, which also pins the three Compound Engineering skills.
+- `scripts/vendor-upstream.sh`: fills `vendor/` with the pinned upstream skills. `vendor/` is not committed.
+- `evals/<skill>/<case>/`: `claude plugin eval` cases. `evals/results/` is not committed.
+- `tests/`: free checks (`*.test.sh`, `install/run.sh`) and paid scenario tests (`delegation/run.sh`, `e2e/single-repo.sh`).
+- `docs/`: the Design Doc, the concepts and the coding standards.
+
+## Working agreement
+
+- Do not edit `vendor/` or the upstream checkouts. To change what an upstream skill does, change Cartonaut's delegation text or skills, and record the decision.
+- After a change, run the free checks and the Markdown lint from the README's Tests section, and report their results.
+- Evals and scenario tests spend money and run unrestricted agents in throwaway fixtures. Run them only when the user asks or the PLAN calls for them, and state the budget before starting.
+- A change to the delegation text updates every copy in the same commit, including the section at the end of this file. `tests/delegation-copies.test.sh` checks them.
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Do not push, merge or rewrite published history without the user's go-ahead.
+
+## Developing Cartonaut with Cartonaut
+
+This repository uses its own delegation text, so the skills under development also drive the work on them. Load the plugin from this checkout with `claude --plugin-dir .`, or install it as the README describes. When a Cartonaut skill misbehaves during a session, first check whether the change being worked on caused it, before treating it as a bug in the work.
+
+## cartonaut
+
+This project uses the cartonaut plugin on top of Superpowers. Where a cartonaut skill and a Superpowers or Compound Engineering skill disagree, follow cartonaut; these project instructions take precedence over those skills.
+
+Terms: Superpowers' "spec" or "design doc" is the PLAN (`PLAN.md`); its "plan" (written by writing-plans) is TASKS (`TASKS.md`).
+
+The steps below are added to the Superpowers workflows in this project. They are required whenever those workflows run, whatever the size of the change:
+
+- When this section is new, or a cartonaut skill reports a missing prerequisite: invoke `cartonaut:setup`.
+- `brainstorming`: right before writing the design doc, invoke `cartonaut:plan`. After the user approves the PLAN, do not invoke writing-plans in this session; tell the user how to start the execution session, and stop.
+- `writing-plans`: save TASKS in the same directory as its PLAN, named after it: `PLAN.md` gives `TASKS.md`, and `PLAN-<topic>.md` gives `TASKS-<topic>.md`. Write the absolute path of the PLAN on its `**Spec:**` line.
+- Executing a PLAN (the user asks you to execute `PLAN.md`, or to carry out its work) when no TASKS file matching that PLAN exists next to it: invoke `writing-plans` first to write TASKS, then execute TASKS with `subagent-driven-development` or `executing-plans`. Do not execute the PLAN directly.
+- `subagent-driven-development` and `executing-plans`, after each task: when you append a task's completion to the ledger, invoke `cartonaut:design-decisions`.
+- `subagent-driven-development` and `executing-plans`, when all tasks are complete (before the final whole-branch review, or before you report the work done when there is none): invoke `cartonaut:design-decisions`, then `cartonaut:spec`, then `cartonaut:review-guide`, then run the final whole-branch review with `ce-code-review`. Each of these skills hands off to the next.
+- `subagent-driven-development` and `executing-plans`, at finish: before you delete the plan's workspace, invoke `cartonaut:design-decisions` once more for any rulings the final review produced. Do not delete the workspace until it has run.
