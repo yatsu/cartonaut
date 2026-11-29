@@ -79,14 +79,14 @@ The versions Cartonaut is written and tested against are pinned in `scripts/vend
 
 ```bash
 claude plugin install superpowers@claude-plugins-official
-claude plugin marketplace add <this repository: a git URL or a local path>
+claude plugin marketplace add yatsu/cartonaut
 claude plugin install cartonaut@cartonaut
 claude plugin install ce-code-review@cartonaut
 ```
 
 If you installed `ce-compound` or `ce-noslop` from this marketplace earlier, they are no longer updated from it. You can uninstall them if you do not want them: `claude plugin uninstall ce-compound@cartonaut`, `claude plugin uninstall ce-noslop@cartonaut`.
 
-Replace `<this repository: a git URL or a local path>` with where you got this repository. That placeholder is for you to fill in; Cartonaut never fills it in for you. Once the marketplace is added, `claude plugin marketplace list` shows where `cartonaut` was added from; `cartonaut:setup` reads it from there when it has to tell you how to install a missing skill.
+To install from a fork or a local clone, give its git URL or path to `claude plugin marketplace add` instead. Once the marketplace is added, `claude plugin marketplace list` shows where `cartonaut` was added from; `cartonaut:setup` reads it from there when it has to tell you how to install a missing skill.
 
 Then, in your project, start a session and ask for `cartonaut:setup`. It checks the skills above and shows the text to add to your instruction file.
 
