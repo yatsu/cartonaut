@@ -15,7 +15,7 @@ If any is missing, stop. List each missing skill with its install command, and d
 
 - Superpowers skills: `claude plugin install superpowers@claude-plugins-official`
 
-The review skill is not a prerequisite. Section 3 asks which one to use.
+The review skill is not a prerequisite, but check now, in the same scan, whether `ce-code-review` is available, and remember the result and the exact name it has in the session's skill list (for example `ce-code-review:ce-code-review`). Its absence is never a reason to stop. Section 3 asks which review skill to use.
 
 ## 2. Existing delegation text
 
@@ -31,9 +31,7 @@ Otherwise go on to section 3.
 
 The final review of a finished branch runs a review skill that the human chooses. Ask for the choice before showing any text.
 
-Match skill names with any `plugin:` prefix removed, so `ce-code-review:ce-code-review` counts as `ce-code-review`. Check the whole list of available skills before concluding that `ce-code-review` is absent.
-
-List the review skills available in this session, judged by name and description, always including `requesting-code-review` (Superpowers). When `ce-code-review` is available, list it first and mark it as recommended. When it is not available, do not list it. Say that it is recommended, give its install command, and say the user can install it and rerun setup, or pick another skill now:
+List the review skills available in this session, judged by name and description, always including `requesting-code-review` (Superpowers). Use the result of the section 1 check for `ce-code-review` instead of judging again. When it was found, list it first, mark it as recommended, and give the exact name found in the session. When it was not found, do not put it among the choices at all; the choices are only skills that can be used now. Instead, below the choices, say that it is recommended but not installed, give its install command, and say the user can install it and rerun setup, or pick another skill now:
 
 - `claude plugin install ce-code-review@cartonaut`. It comes from the `cartonaut` marketplace. Run `claude plugin marketplace list` (it changes nothing) to see whether `cartonaut` is listed and where it was added from. If it is not listed, put `claude plugin marketplace add <source>` first, where `<source>` is the git URL or local path of the cartonaut repository; if you cannot tell the source, say so and ask the user for it. Never invent a URL.
 
