@@ -92,7 +92,7 @@ A work location that is one git repository. The PLAN and TASKS go in its `.carto
 
 ### Worktree set
 
-A directory with two or more git working trees directly below it that no enclosing repository tracks. Submodules do not count. The changes of one PLAN may span several of those repositories.
+The directory holding the working trees a change touches, of any number of repositories. Either the project's instructions define it, or, when they define no work location, `plan` §1 detects it: two or more git working trees directly below a directory that no enclosing repository tracks, submodules not counted. `plan` §1 owns this classification. The changes of one PLAN may span several of those repositories.
 
 ### Set directory
 

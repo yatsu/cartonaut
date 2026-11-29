@@ -9,7 +9,12 @@ Run this once the user has approved the design and brainstorming is about to wri
 
 ## 1. Classify the start directory
 
-Look at the directory the session started in, and take the first of these that applies:
+Start with the project's instructions. Read the instruction files in effect for the start directory yourself (`CLAUDE.md`, `AGENTS.md`, and any file they import with `@`), and do not rely on what you remember of them. If they say where a change's work happens and how that place is made, follow them. A sentence that only mentions directories, without saying where a change's work happens, is not such a rule.
+
+- If the place they define is a directory holding the repositories' working trees, it is a worktree set, whatever the number of repositories. Sections 2 and 3 take the worktree-set branch. If the session started outside it, for example at the workspace root, §2 applies.
+- If they also say where the PLAN goes, that overrides §3.
+
+Only when the instructions define no work location, look at the directory the session started in, and take the first of these that applies:
 
 1. Two or more git working trees sit directly below it (subdirectories that each have their own `.git`, a directory or a file) that no enclosing repository tracks: a worktree set. This holds even when a parent git repository contains the start directory, for example when the set sits in a directory that repository ignores. A submodule does not count: the repository that contains it tracks it as part of itself, so a repository whose root holds submodules is still a single repository.
 2. Otherwise, inside a git repository: a single repository.
@@ -20,14 +25,14 @@ Look at the directory the session started in, and take the first of these that a
 Do this before the PLAN is written, so the PLAN can name real paths.
 
 - Single repository: invoke `using-git-worktrees` now. It detects a worktree that already exists and then does nothing.
-- Worktree set: if the start directory is already an existing set for this work, use it. Otherwise create the set the way the workspace instructions describe. If they describe no way, ask the user.
+- Worktree set: if the start directory is already an existing set for this work, use it. Otherwise create the set the way the project's instructions describe, which is the way §1 found when they define the location. If they describe no way, ask the user.
 
 cartonaut never creates worktrees itself.
 
 ## 3. Location and name
 
 - Single repository: `<repository root>/.cartonaut/PLAN.md`. Use the root of the working tree you are in, even if the session started in a subdirectory. Before the first write, create `.cartonaut/.gitignore` containing the single line `*`. Never commit anything under `.cartonaut/`.
-- Worktree set: `<set directory>/PLAN.md`.
+- Worktree set: `<set directory>/PLAN.md`, unless the project's instructions say where the PLAN goes (§1).
 
 If `PLAN.md` already exists at that location, leave it untouched and use `PLAN-<topic>.md` instead, with a short kebab-case topic. TASKS is named after its PLAN in the same directory: `PLAN.md` pairs with `TASKS.md`, and `PLAN-<topic>.md` with `TASKS-<topic>.md`.
 
