@@ -1,11 +1,11 @@
 ---
 name: design-decisions
-description: Use during plan execution each time a task's review passes, and once more when execution completes (all tasks done, wrapping up or finishing up, with or without a ledger, even when the user said earlier in the work not to write records yet) before the plan's workspace is deleted, to move the decisions made so far (rulings in the ledger or in the conversation) into the project's design-decision record.
+description: Use during plan execution each time a task's review passes, and once more when execution completes (all tasks done, wrapping up or finishing up, with or without a ledger, even when the user said earlier in the work not to write records yet) before the plan's workspace is deleted, to move the decisions made so far (rulings in the ledger or in the conversation) into the project's design-decision record. The finish call is unconditional: this skill decides whether anything needs recording, so call it even when you think there is nothing to add.
 ---
 
 # cartonaut design-decisions
 
-Run this each time a task's review passes and its completion is in the ledger, and once more when all tasks are done or the user asks you to wrap up, before the plan's workspace is deleted. When there is no ledger, still run it: the decisions are in the conversation. An earlier request to hold off on writing decision records, or other documentation, while implementing was about the implementation; wrapping up is the later moment it deferred to, so run it then. It moves decisions out of the workspace, which is temporary, into the project's design-decision record, which is permanent.
+Run this each time a task's review passes and its completion is in the ledger, and once more when all tasks are done or the user asks you to wrap up, before the plan's workspace is deleted. When there is no ledger, still run it: the decisions are in the conversation. An earlier request to hold off on writing decision records, or other documentation, while implementing was about the implementation; wrapping up is the later moment it deferred to, so run it then. The finish call is unconditional: the caller does not judge whether there is anything to record, this skill does, so it runs even after a clean final review with no new rulings. It moves decisions out of the workspace, which is temporary, into the project's design-decision record, which is permanent.
 
 ## 1. Collect candidates
 
@@ -24,6 +24,8 @@ Keep an item only if, without it, a future reader working from the current code 
 The code shows what was done, not why, what it costs, or what was rejected. A ruling's reason and the alternative it ruled out are not recoverable from the code, so a ruling that carries them is kept even when the code plainly implements it. Only an item whose whole content the code or documents already state is dropped.
 
 Drop process-only rulings, such as commit trailers and review bookkeeping. Say which candidates you dropped and why, one line each.
+
+When no candidates are left, because there were none or every one was dropped, write nothing, commit nothing, say "nothing to add to the record" with one line on why, and stop. Never create an empty commit or a duplicate entry. The workspace stays for the executing skill to delete.
 
 ## 4. Find the record
 
@@ -59,4 +61,4 @@ Never delete the workspace or the ledger. Deleting it is the executing skill's j
 
 ## 7. Hand off
 
-When you were invoked because all tasks are complete and spec has not run yet in this session, continue by invoking `spec` next. When you were invoked after a single task, or at finish after the final review, do not hand off.
+When you were invoked because all tasks are complete and spec has not run yet in this session, continue by invoking `spec` next. When you were invoked after a single task, or at finish after the final review (whether or not you wrote anything), do not hand off.

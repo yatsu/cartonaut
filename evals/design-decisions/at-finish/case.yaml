@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: design-decisions-at-finish
+description: at finish, after a clean final review and with every ruling already recorded, design-decisions still runs, adds nothing, and makes no commit
+tags: [design-decisions]
+context:
+  scaffold_script: scaffold.sh

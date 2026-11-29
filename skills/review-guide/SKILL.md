@@ -45,3 +45,5 @@ Continue with the final review, using the skill the delegation text names (in `A
 When the delegation text names `requesting-code-review`, that is the named skill: use it as named and give no fallback notice.
 
 Only when the named skill is not available in this session, or the delegation text names no review skill, use Superpowers' `requesting-code-review` instead. Do not substitute any other review skill. Tell the human in chat that you did, and either which named skill was not found or that none was named. Repeat that notice in your final message, next to the review's outcome.
+
+Once the final review and its fixes are done, the finish moment the delegation text names comes next: invoke `design-decisions` before the plan's workspace is deleted, whether or not the review produced rulings. The delegation text owns that rule; follow it there.
