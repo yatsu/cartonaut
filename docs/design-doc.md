@@ -106,6 +106,12 @@ Decision: `cartonaut:setup` checks for `ce-code-review` in the same scan as the 
 Reason: When the lookup lived only in the review-skill step, about one run in three declared a loaded `ce-code-review` "not installed", reproduced with the skill present in the session's skill list.
 Rejected: A name-matching rule in the review-skill step alone; it was tried and did not remove the failure. Cost: the scan has one non-blocking check.
 
+## setup reports an existing section's review skill but never changes it
+
+Decision: When a `## cartonaut` section already exists, `cartonaut:setup` says which review skill it names and whether that skill is available in the session. For a missing `ce-code-review` it gives the install command and says the final review falls back to `requesting-code-review` until it is installed. It proposes no rewrite and does not offer to switch the named skill.
+Reason: Without the availability report, a project naming a missing skill learned of it only at completion, from `review-guide`'s fallback notice. Rewriting an existing section was ruled out when this was planned, and in an eval run setup offered to switch the section to `requesting-code-review` until the text said not to.
+Rejected: Offering to rewrite the section or to pick another skill. Cost: to change the skill, the human edits the section or deletes it and reruns `setup`.
+
 ## Evals grade meaning, and resumed-execution fixtures replace recorded histories
 
 Decision: Graders that judge a record or guide use an LLM judge on meaning (for example "the decision is recorded with a reason"), not regexes on wording. Cases that test completion steps start from a resumed execution (scaffolded TASKS and ledger with every task complete, prompted to resume) rather than from the history of an inline change. Review-guide fixtures start from a stale spec and keep the decisions file.
