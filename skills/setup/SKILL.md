@@ -31,6 +31,8 @@ Otherwise go on to section 3.
 
 The final review of a finished branch runs a review skill that the human chooses. Ask for the choice before showing any text.
 
+Match skill names with any `plugin:` prefix removed, so `ce-code-review:ce-code-review` counts as `ce-code-review`. Check the whole list of available skills before concluding that `ce-code-review` is absent.
+
 List the review skills available in this session, judged by name and description, always including `requesting-code-review` (Superpowers). When `ce-code-review` is available, list it first and mark it as recommended. When it is not available, do not list it. Say that it is recommended, give its install command, and say the user can install it and rerun setup, or pick another skill now:
 
 - `claude plugin install ce-code-review@cartonaut`. It comes from the `cartonaut` marketplace. Run `claude plugin marketplace list` (it changes nothing) to see whether `cartonaut` is listed and where it was added from. If it is not listed, put `claude plugin marketplace add <source>` first, where `<source>` is the git URL or local path of the cartonaut repository; if you cannot tell the source, say so and ask the user for it. Never invent a URL.
@@ -44,7 +46,7 @@ Tell the user what a good review skill does, and accept whatever they pick:
 
 Always ask, even when `ce-code-review` is the only candidate besides `requesting-code-review`. Do not pick for the user, and do not read a choice into silence.
 
-When the user has chosen, fill the placeholder `<review-skill>` in the text of `references/delegation.md` with the chosen skill's name. Never write the text with the placeholder left in. Show the full filled-in text and propose where to add it:
+When the user has chosen, fill the placeholder `<review-skill>` in the text of `references/delegation.md` with the chosen skill's name, without any `plugin:` prefix (for example `ce-code-review`, `requesting-code-review`). Never write the text with the placeholder left in. Show the full filled-in text and propose where to add it:
 
 - `AGENTS.md` exists and is loaded: add it to `AGENTS.md`.
 - `AGENTS.md` exists but is not loaded: add it to `AGENTS.md`, and add `@AGENTS.md` to `CLAUDE.md` so that Claude Code loads it.
