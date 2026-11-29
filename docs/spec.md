@@ -52,11 +52,11 @@ The flow follows the Superpowers workflow, in two sessions.
 
 ## Where working files live
 
-| File                                             | Single repository                                                           | Worktree set                                                                 |
-| ------------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| File                                             | Single repository                                                           | Worktree set                                                                             |
+| ------------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | PLAN and TASKS                                   | `.cartonaut/` in the repository; decided by `cartonaut:plan`; not committed | The set directory; `.cartonaut/` is not used; decided by `cartonaut:plan`; not committed |
-| Plan workspace (ledger, briefs, review packages) | `<repository root>/.superpowers/sdd/<TASKS basename>/`                      | The same, in the repository whose working tree the executing session runs in |
-| Spec and decision record                         | Where the project's instructions say; committed; permanent                  | Where the project's instructions say; committed; permanent                   |
+| Plan workspace (ledger, briefs, review packages) | `<repository root>/.superpowers/sdd/<TASKS basename>/`                      | The same, in the repository whose working tree the executing session runs in             |
+| Spec and decision record                         | Where the project's instructions say; committed; permanent                  | Where the project's instructions say; committed; permanent                               |
 
 - PLAN and TASKS are deleted by the user when they are no longer wanted. `.cartonaut/` ignores its own contents.
 - The plan workspace is created and deleted by Superpowers' executing skill, and its location comes from Superpowers' `sdd-workspace` script: the root of the git repository the executing session runs in, git-ignored through a `.gitignore` of `*` that the script creates in `.superpowers/sdd/`. It is not committed. It is deleted at finish, after `design-decisions` has run, so anything worth keeping must leave it first.
