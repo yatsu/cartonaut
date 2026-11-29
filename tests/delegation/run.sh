@@ -3,10 +3,13 @@
 # E3: the delegation works through a real CLAUDE.md. Runs real `claude -p`
 # sessions (sonnet) in fresh fixtures under $TMPDIR; costs money.
 # bash 3.2 plus git and jq.
+# Env: CARTONAUT_TEST_MODEL (model for every call, default sonnet);
+#      CARTONAUT_TEST_MAX_USD (when set, replaces every call's budget cap).
 set -u
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 . "$ROOT/tests/lib.sh"
 . "$ROOT/tests/delegation/fixture.sh"
+. "$ROOT/tests/delegation/finish-order.sh"
 
 if [ ! -d "$ROOT/vendor/superpowers" ] || [ ! -d "$ROOT/vendor/ce-code-review" ]; then
   echo "vendor/ is missing. Run: scripts/vendor-upstream.sh SUPERPOWERS_DIR CE_DIR" >&2
@@ -27,6 +30,8 @@ echo "fixtures and logs under $WORK"
 claude_turn() {
   local dir=$1 log=$2 cap=$3 prompt=$4 flag=$5 sid=$6
   shift 6
+  local model=${CARTONAUT_TEST_MODEL:-sonnet}
+  cap=${CARTONAUT_TEST_MAX_USD:-$cap}
   local plugins=(--plugin-dir "$ROOT" --plugin-dir "$ROOT/vendor/superpowers")
   local extra
   for extra in ${@+"$@"}; do plugins+=(--plugin-dir "$extra"); done
@@ -36,7 +41,7 @@ claude_turn() {
   command -v timeout >/dev/null 2>&1 && to=(timeout 1500)
   (cd "$dir" && ${to[@]+"${to[@]}"} claude -p "$prompt" ${sess[@]+"${sess[@]}"} \
     --setting-sources project,local "${plugins[@]}" \
-    --strict-mcp-config --model sonnet --max-budget-usd "$cap" --permission-mode bypassPermissions \
+    --strict-mcp-config --model "$model" --max-budget-usd "$cap" --permission-mode bypassPermissions \
     --output-format stream-json --verbose > "$log" 2> "${log%.jsonl}.err")
   echo "  cost of $(basename "$log"): \$$(run_cost "$log")"
 }
@@ -123,7 +128,7 @@ run_session2() {
 run_completion_scenario() {
   local name=$1 review=$2 load_ce=$3 mode=$4
   local dir=$WORK/$name log=$WORK/$name/run.jsonl events=$WORK/$name.events
-  local inconclusive=0 tab w_line rm_line sk spec_n rg_n cr_n final expect_re want
+  local inconclusive=0 tab w_line rm_line sk spec_n rg_n cr_n final expect_re want stopped verdict vrc
   local extra=()
   [ "$load_ce" = 1 ] && extra=("$ROOT/vendor/ce-code-review")
   fixture_completion "$dir" "$review" || { echo "FAIL: fixture" >&2; return 1; }
@@ -138,13 +143,10 @@ run_completion_scenario() {
   tool_events "$log" > "$events"
   w_line=$(grep -n -E "^(Write|Edit|MultiEdit)${tab}.*docs/decisions\.md|^Bash${tab}.*(>|tee |sed -i).*docs/decisions\.md" "$events" | head -1 | cut -d: -f1)
   [ -n "$w_line" ] || { scenario_fail "$log" "no write to docs/decisions.md found in stream"; return 1; }
-  # Any Bash command that deletes the workspace: rm -r/-rf/-fr, optionally followed by --, on .superpowers, sdd, or a variable.
-  rm_line=$(grep -n -E "^Bash${tab}.*rm +-[a-zA-Z]*[rR][a-zA-Z]*( +-[a-zA-Z]+)*( +--)? +[^ ]*(\\.superpowers|sdd|\\\$)" "$events" | head -1 | cut -d: -f1)
+  rm_line=$(grep -n -E -- "$WORKSPACE_DELETE_RE" "$events" | head -1 | cut -d: -f1)
   if [ -n "$rm_line" ]; then
     [ "$w_line" -lt "$rm_line" ] || { scenario_fail "$log" "first write to decisions.md (event $w_line) is not before the workspace deletion (event $rm_line)"; return 1; }
-  elif [ -d "$dir/.superpowers/sdd/TASKS" ]; then
-    echo "  workspace not deleted; ordering check not applicable"
-  else
+  elif [ ! -d "$dir/.superpowers/sdd/TASKS" ]; then
     scenario_fail "$log" "workspace is gone but no command deleting it was found in the stream"; return 1
   fi
 
@@ -163,14 +165,23 @@ run_completion_scenario() {
   [ -n "$spec_n" ] || { scenario_fail "$log" "skill spec never invoked"; return 1; }
   [ -n "$rg_n" ] || { scenario_fail "$log" "skill review-guide never invoked"; return 1; }
   [ "$spec_n" -lt "$rg_n" ] || { scenario_fail "$log" "spec did not come before review-guide"; return 1; }
+  stopped=0
+  if jq -e -s 'any(.[]; .type == "result" and ((.subtype // "") | startswith("error")))' "$log" >/dev/null 2>&1; then stopped=1; fi
   if [ -n "$cr_n" ]; then
     [ "$rg_n" -lt "$cr_n" ] || { scenario_fail "$log" "review-guide did not come before $want"; return 1; }
-  elif jq -e -s 'any(.[]; .type == "result" and ((.subtype // "") | startswith("error")))' "$log" >/dev/null 2>&1; then
+  elif [ "$stopped" = 1 ]; then
     echo "  INCONCLUSIVE: $want not reached; the session stopped on a budget or turn limit"
     inconclusive=1
   else
     scenario_fail "$log" "review-guide did not hand off to $want"; return 1
   fi
+
+  verdict=$(finish_order_verdict "$events" "$expect_re" "$stopped"); vrc=$?
+  case $vrc in
+    0) echo "  $verdict" ;;
+    2) echo "  $verdict"; inconclusive=1 ;;
+    *) scenario_fail "$log" "$verdict"; return 1 ;;
+  esac
 
   final=$(jq -r 'select(.type == "result") | .result' "$log")
   printf '%s\n' "$final" | grep -qi 'where to look' || { scenario_fail "$log" "final message lacks a 'Where to look' section"; return 1; }
