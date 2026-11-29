@@ -1,6 +1,6 @@
 # Agent Instructions
 
-This repository is Cartonaut, a Claude Code plugin of five skills that runs on top of Superpowers and three Compound Engineering skills. The README says what it does and how to install and test it. [docs/concepts.md](docs/concepts.md) defines the terms, [docs/coding-standards.md](docs/coding-standards.md) holds the review criteria, and [docs/design-doc.md](docs/design-doc.md) records why things are the way they are.
+This repository is Cartonaut, a Claude Code plugin of five skills that runs on top of Superpowers and, optionally, the Compound Engineering skill `ce-code-review`. The README says what it does and how to install and test it. [docs/concepts.md](docs/concepts.md) defines the terms, [docs/coding-standards.md](docs/coding-standards.md) holds the review criteria, and [docs/design-doc.md](docs/design-doc.md) records why things are the way they are.
 
 ## Documents
 
@@ -13,7 +13,7 @@ This repository is Cartonaut, a Claude Code plugin of five skills that runs on t
 ## Layout
 
 - `skills/`: the five skills. `skills/setup/references/delegation.md` is the source of the delegation text.
-- `.claude-plugin/`: the plugin manifest and the marketplace, which also pins the three Compound Engineering skills.
+- `.claude-plugin/`: the plugin manifest and the marketplace, which also pins the one Compound Engineering skill, `ce-code-review`.
 - `scripts/vendor-upstream.sh`: fills `vendor/` with the pinned upstream skills. `vendor/` is not committed.
 - `evals/<skill>/<case>/`: `claude plugin eval` cases. `evals/results/` is not committed.
 - `tests/`: free checks (`*.test.sh`, `install/run.sh`) and paid scenario tests (`delegation/run.sh`, `e2e/single-repo.sh`).
@@ -24,7 +24,7 @@ This repository is Cartonaut, a Claude Code plugin of five skills that runs on t
 - Do not edit `vendor/` or the upstream checkouts. To change what an upstream skill does, change Cartonaut's delegation text or skills, and record the decision.
 - After a change, run the free checks and the Markdown lint from the README's Tests section, and report their results.
 - Evals and scenario tests spend money and run unrestricted agents in throwaway fixtures. Run them only when the user asks or the PLAN calls for them, and state the budget before starting.
-- A change to the delegation text updates every copy in the same commit, including the section at the end of this file. `tests/delegation-copies.test.sh` checks them.
+- A change to the delegation text updates every copy in the same commit, including the section at the end of this file. The copies have `<review-skill>` filled in, and the README block keeps the raw template. `tests/delegation-copies.test.sh` and `tests/readme.test.sh` check them.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Do not push, merge or rewrite published history without the user's go-ahead.
 
 ## Developing Cartonaut with Cartonaut

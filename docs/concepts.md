@@ -6,7 +6,7 @@ The words that mean something specific in Cartonaut. Use them with these meaning
 
 ### Upstream
 
-Superpowers and the three Compound Engineering skills that Cartonaut runs on top of. Cartonaut adds steps to their workflows and never replaces one. The versions it targets are pinned (see "Pin").
+Superpowers and the Compound Engineering skill `ce-code-review` that Cartonaut runs on top of; the review skill is optional and chosen per project. Cartonaut adds steps to their workflows and never replaces one. The versions it targets are pinned (see "Pin").
 
 ### Executing skill
 
@@ -32,7 +32,7 @@ The project's `CLAUDE.md` or `AGENTS.md`, and any file either imports with `@`. 
 
 ### Delegation text
 
-The `## cartonaut` section a project puts in its instruction file. It gives Cartonaut precedence over the upstream skills, maps the upstream terms to PLAN and TASKS, and names the moments at which a Cartonaut skill is invoked. The source copy is `skills/setup/references/delegation.md`; every other copy must match it byte for byte.
+The `## cartonaut` section a project puts in its instruction file. It gives Cartonaut precedence over the upstream skills, maps the upstream terms to PLAN and TASKS, and names the moments at which a Cartonaut skill is invoked. The source copy is `skills/setup/references/delegation.md`; the README block is the raw template, and every other copy is the template with `<review-skill>` filled in with a skill name.
 
 ### Execution point
 
@@ -78,7 +78,7 @@ The list of at most 10 places a human should read in a change, each with the rea
 
 ### Selection rule
 
-The single test for what goes into the Design Doc or the spec: keep an item only if a future reader working from the current code and documents could not recover it and would be stuck. It is the counterfactual Compound Engineering's `ce-compound` uses.
+The single test for what goes into the Design Doc or the spec: keep an item only if a future reader working from the current code and documents could not recover it and would be stuck. It is the counterfactual that Compound Engineering's learnings skill uses.
 
 ## Work location
 
@@ -102,7 +102,7 @@ The directory that holds a worktree set. The PLAN, TASKS and the workspace's ins
 
 ### Completion chain
 
-The sequence that runs when all tasks are complete: `design-decisions`, `spec`, `review-guide`, then the final review with `ce-code-review`.
+The sequence that runs when all tasks are complete: `design-decisions`, `spec`, `review-guide`, then the final review with the review skill the delegation text names (`ce-code-review` recommended, `requesting-code-review` when it is missing).
 
 ### Hand-off
 
@@ -116,11 +116,11 @@ An upstream skill Cartonaut needs before it can work. `cartonaut:setup` checks t
 
 ### Marketplace
 
-The `cartonaut` marketplace in `.claude-plugin/marketplace.json`. It offers Cartonaut and the three Compound Engineering skills one by one, so the rest of Compound Engineering never enters the session.
+The `cartonaut` marketplace in `.claude-plugin/marketplace.json`. It offers Cartonaut and the one Compound Engineering skill `ce-code-review`, so the rest of Compound Engineering never enters the session.
 
 ### Pin
 
-The exact upstream version Cartonaut is written against: Superpowers by version, the Compound Engineering skills by tag and by that tag's commit. A test keeps the copies of the pin in agreement.
+The exact upstream version Cartonaut is written against: Superpowers by version, the Compound Engineering skill by tag and by that tag's commit. A test keeps the copies of the pin in agreement.
 
 ### Vendored copy
 

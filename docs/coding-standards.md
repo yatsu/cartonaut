@@ -31,10 +31,10 @@ When a second finding lands on the same piece of prose or the same check, stop p
 
 ## One text, one owner
 
-- `skills/setup/references/delegation.md` owns the delegation text. Every copy matches it byte for byte: the README block, the `append_system_prompt` of every eval case, the setup scaffolds and this repository's `AGENTS.md`. A change to the text updates every copy in the same commit, and `tests/delegation-copies.test.sh` passes.
+- `skills/setup/references/delegation.md` owns the delegation text. The README block is the template itself, with `<review-skill>` left in, and `tests/readme.test.sh` checks it byte for byte. The other copies are the template with `<review-skill>` filled in with a skill name: the `append_system_prompt` of every eval case, the setup scaffolds and this repository's `AGENTS.md`. `tests/delegation-copies.test.sh` checks each against the rendered template. A change to the text updates every copy in the same commit, and both tests pass.
 - The Compound Engineering pin is stated in `.claude-plugin/marketplace.json` and `scripts/vendor-upstream.sh`, and the Superpowers version in `scripts/vendor-upstream.sh`. A change to one changes the other, and `tests/pins.test.sh` passes. The README and other docs point to these files instead of repeating exact versions; the README names only the required Superpowers major version.
 - A rule that several skills share has one owning statement, and the others point to it. A paraphrase kept next to its owner drifts from it.
-- A restated count ("five skills", "three Compound Engineering skills", "at most 10 places") is checked against its source whenever the source changes.
+- A restated count ("five skills", "the one Compound Engineering skill", "at most 10 places") is checked against its source whenever the source changes.
 
 ## Docs follow behavior
 

@@ -1,6 +1,6 @@
 # Cartonaut
 
-Cartonaut is a Claude Code plugin that runs on top of Superpowers and three Compound Engineering skills. It exists to change how the plan, the tasks and the spec are handled, so that they fit one way of developing with an AI: a disposable plan agreed on before the work, a task breakdown kept next to it, and a human-facing specification and a record of design decisions that grow while the work is done. It also tells a person which parts of a change to read.
+Cartonaut is a Claude Code plugin that runs on top of Superpowers and, optionally, the Compound Engineering skill `ce-code-review`. It exists to change how the plan, the tasks and the spec are handled, so that they fit one way of developing with an AI: a disposable plan agreed on before the work, a task breakdown kept next to it, and a human-facing specification and a record of design decisions that grow while the work is done. It also tells a person which parts of a change to read.
 
 ## How Cartonaut approaches development
 
@@ -9,7 +9,7 @@ Cartonaut is a Claude Code plugin that runs on top of Superpowers and three Comp
 - **Design decisions are kept apart from the specification.** Each one is recorded with its reason and the alternatives that were rejected, because the code shows what was done but not why.
 - **A disposable plan fixes the purpose and the exit criteria.** The plan is agreed on before implementation and thrown away afterwards. What lasts goes into the specification and the decision record.
 - **People review and understand the important parts.** An AI review does not replace a person reading the places that matter, so Cartonaut tells the person where those places are and why.
-- **What other plugins already do, they keep doing.** Requirements dialogue, task breakdown, execution, TDD and debugging come from Superpowers, and code review from Compound Engineering.
+- **What other plugins already do, they keep doing.** Requirements dialogue, task breakdown, execution, TDD and debugging come from Superpowers, and code review from a review skill the project chooses (Compound Engineering's `ce-code-review` is recommended).
 - **Not every change earns a document.** A record or a spec statement is written only when a future reader could not recover it from the code and the existing documents.
 
 The name means a navigator who keeps adding to the chart while sailing. The specification is the chart, the decision record is the logbook, and the plan is the itinerary.
@@ -39,17 +39,17 @@ Cartonaut changes how some Superpowers documents are named, stored and used. The
     - With Cartonaut: The spec is a separate, permanent, human-facing document that `cartonaut:spec` creates and updates when the work completes.
 - **The final review.**
     - Superpowers alone: The final whole-branch review uses Superpowers' own reviewer.
-    - With Cartonaut: The final review runs with Compound Engineering's `ce-code-review`, after `cartonaut:review-guide` has told the person where to look.
+    - With Cartonaut: The final review runs with the review skill the project chose in `cartonaut:setup` (`ce-code-review` is recommended), after `cartonaut:review-guide` has told the person where to look. When that skill is missing, it falls back to Superpowers' `requesting-code-review` and says so.
 
 Everything else is unchanged: requirements dialogue, worktrees, TDD, debugging, subagent execution and the per-task reviews stay with Superpowers.
 
-Of the three Compound Engineering skills, Cartonaut invokes only `ce-code-review` at a set point. `ce-compound` and `ce-noslop` are prerequisites, and they fire on their own triggers.
+Cartonaut does not fix the review skill. `cartonaut:setup` asks which one to use and writes its name into the instruction text, so the same skill runs every time. The marketplace offers only `ce-code-review` from Compound Engineering.
 
 ## What Cartonaut adds
 
 | Skill                        | What it does                                                                                                                                               |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cartonaut:setup`            | Checks the prerequisites and proposes the instruction text below.                                                                                          |
+| `cartonaut:setup`            | Checks the prerequisites, asks which skill runs the final review, and proposes the instruction text below.                                                 |
 | `cartonaut:plan`             | Runs right before brainstorming writes its design doc (the PLAN). Secures the work location and decides where the PLAN is saved and which sections it has. |
 | `cartonaut:design-decisions` | Moves decisions (rulings in the ledger or the conversation) into the project's design-decision record, as decision, reason and rejected alternatives.      |
 | `cartonaut:spec`             | Creates or updates the human-facing specification. When code and spec disagree, the code wins.                                                             |
@@ -61,14 +61,15 @@ The reasons behind Cartonaut's design, and the alternatives that were rejected, 
 
 ### Completion order
 
-When all tasks are complete, the executing skill runs `design-decisions`, then `spec`, then `review-guide`, then the final review with `ce-code-review`. Each skill hands off to the next. `design-decisions` also runs after each task, and once more before the plan's workspace is deleted.
+When all tasks are complete, the executing skill runs `design-decisions`, then `spec`, then `review-guide`, then the final review with the skill the instruction text names. Each skill hands off to the next. `design-decisions` also runs after each task, and once more before the plan's workspace is deleted.
 
 The review guide is printed in chat and repeated in the final message under "Where to look". It is never written to a file.
 
 ## Prerequisites
 
 - Superpowers v7, from its marketplace.
-- Recommended: the Compound Engineering skill `ce-code-review`, from this marketplace.
+- Superpowers' `requesting-code-review`, which comes with Superpowers and is the fallback review skill.
+- Recommended: the Compound Engineering skill `ce-code-review`, from this marketplace. Without it, `cartonaut:setup` still works and offers `requesting-code-review`.
 
 This marketplace offers that skill by itself instead of the whole Compound Engineering plugin. The whole plugin brings six skills that overlap with Superpowers, and Cartonaut needs only this one.
 
@@ -125,11 +126,11 @@ The steps below are added to the Superpowers workflows in this project. They are
 The pins live in two places, and this README does not repeat them:
 
 - `scripts/vendor-upstream.sh`: `SP_VERSION` for Superpowers, and `CE_VERSION` and `CE_SHA` for Compound Engineering.
-- `.claude-plugin/marketplace.json`: the `ref` (tag) and `sha` (that tag's commit) of each Compound Engineering entry.
+- `.claude-plugin/marketplace.json`: the `ref` (tag) and `sha` (that tag's commit) of the Compound Engineering entry.
 
 To bump the Compound Engineering pin:
 
-1. Change `ref` and `sha` for all three entries in `.claude-plugin/marketplace.json`.
+1. Change `ref` and `sha` of the entry in `.claude-plugin/marketplace.json`.
 2. Change `CE_VERSION` and `CE_SHA` at the top of `scripts/vendor-upstream.sh`.
 3. Rerun the vendoring script with a Superpowers checkout and a Compound Engineering checkout, then rerun the tests below.
 

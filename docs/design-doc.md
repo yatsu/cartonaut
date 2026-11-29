@@ -24,7 +24,7 @@ Rejected: General wording about "when work finishes". Reading no upstream detail
 
 ## The completion steps are one chain with hand-offs
 
-Decision: On completion the order is `design-decisions`, then `spec`, then `review-guide`, then `ce-code-review`. The delegation lists the chain, and each skill hands off to the next: `design-decisions` invokes `spec` when spec has not run, and `spec` always ends by invoking `review-guide`. `design-decisions` also runs after each task and once more at finish, for rulings the final review produces.
+Decision: On completion the order is `design-decisions`, then `spec`, then `review-guide`, then the review skill the delegation text names (`ce-code-review` recommended), or `requesting-code-review` when it is missing. The delegation lists the chain, and each skill hands off to the next: `design-decisions` invokes `spec` when spec has not run, and `spec` always ends by invoking `review-guide`. `design-decisions` also runs after each task and once more at finish, for rulings the final review produces.
 Reason: When the steps were separate bullets, the model treated an existing decisions file as "the Cartonaut step done" and wrote the spec by hand, or skipped `review-guide` even with a widened description. A hand-off inside Cartonaut's own sequence is structural and needs no upstream wording. Chained steps fired reliably in the evals.
 Rejected: Independent steps each triggered by their own description. Cost: `spec` is coupled to `review-guide` (they always run in that order anyway), and the final-review step sits outside the chain, so the one extra `design-decisions` run is a separate bullet.
 
@@ -43,7 +43,7 @@ Rejected: Running only when a ledger exists (small changes lose their decisions)
 ## A single selection rule decides what is recorded
 
 Decision: A decision or spec statement is kept only if a future maintainer working from the current code and documents could not recover it and would be stuck. A ruling that carries a reason and a rejected alternative is kept even when the code shows what was done, since the code never shows why or what was ruled out. Process-only items are dropped.
-Reason: Without a filter the records grow with every task and stop being read. This is the same counterfactual that Compound Engineering's `ce-compound` uses, so Cartonaut reuses it rather than inventing a second one.
+Reason: Without a filter the records grow with every task and stop being read. This is the same counterfactual that Compound Engineering's learnings skill uses, so Cartonaut reuses it rather than inventing a second one.
 Rejected: Recording every ruling; a fixed length cap. Cost: the judgment is the model's, so the evals check recorded meaning rather than wording.
 
 ## The record's location is never defaulted
@@ -88,11 +88,23 @@ Decision: Skills live in the top-level `skills/` directory in the Agent Skills f
 Reason: Only Claude Code can be tested today, but the skills should travel to other tools without a rewrite.
 Rejected: Tool-name-based instructions and Claude-specific scripts or hooks. Cost: outcomes are described abstractly, so some wording is longer.
 
-## Only three Compound Engineering skills, pinned by tag and commit
+## Only `ce-code-review` is distributed, and each project picks its review skill
 
-Decision: The marketplace offers `ce-code-review`, `ce-compound` and `ce-noslop` individually, not the whole Compound Engineering plugin. Each is pinned by tag and by the tag's commit SHA, and the vendoring script checks that the tag still points at that SHA.
-Reason: The whole plugin brings six skills overlapping with Superpowers, which would split control; Cartonaut needs only these three. The tag is lightweight and can be moved upstream, so the SHA is the stricter pin, with the tag kept for readability.
-Rejected: Depending on the full plugin; pinning by tag only; declaring plugin dependencies, because prerequisites are checked at run time by `setup`. Cost: one more value to bump on upgrade; a test keeps the manifest and the script in agreement.
+Decision: The marketplace offers the Compound Engineering skill `ce-code-review` individually, not the whole plugin and not `ce-compound` or `ce-noslop`. It is pinned by tag and by the tag's commit SHA, and the vendoring script checks that the tag still points at that SHA. `cartonaut:setup` checks only Superpowers prerequisites (plus `requesting-code-review`), always asks the human which skill runs the final review, recommends `ce-code-review`, and writes the chosen name into the delegation text. `cartonaut:review-guide` hands off to the skill the text names, and falls back to `requesting-code-review`, telling the human, when that skill is missing or none is named.
+Reason: Of the three skills first offered, only `ce-code-review` proved useful. `ce-compound` and `ce-noslop` rarely fired, and `design-decisions` and `spec` already keep what the learnings skill would. A survey on 2026-11-29 of other review plugins found none with all of `ce-code-review`'s strengths (risk-based reviewer selection, an independent validator, report only, no stopping to ask, output a caller can use), so it stays the recommendation while the project may pick another. The choice lives in the project's instruction file, so the same skill runs every time and tests can check which one was named. `ce-code-review` runs without `ce-noslop`: on 2026-11-29 a `claude -p` run loading only `vendor/ce-code-review` completed both the lite path and `depth:full` (reviewer, merge leaf and report leaf) and returned a report. The tag is lightweight and can be moved upstream, so the SHA is the stricter pin, with the tag kept for readability.
+Rejected: Keeping all three skills. `review-guide` choosing the skill at run time, because with several installed the skill could change from session to session, and a built-in or pull-request-only review could be picked. A separate configuration file, which adds a place to keep with no gain. Offering other review plugins from this marketplace. Depending on the full plugin; pinning by tag only; declaring plugin dependencies, because prerequisites are checked at run time by `setup`. Cost: changing the skill later means editing the delegation text or rerunning `setup`; one more value to bump on upgrade, which a test keeps in agreement between the manifest and the script.
+
+## Copies of the delegation text are filled in, and the README keeps the template
+
+Decision: The delegation text has a `<review-skill>` placeholder. Every copy a project or fixture actually uses (this repository's `AGENTS.md`, each eval's `append_system_prompt`, the setup scaffolds) has it filled with a skill name, normally `ce-code-review`. The README block keeps the raw template.
+Reason: The README is what people copy by hand and fill in themselves; the copies are what a project actually has.
+Rejected: Keeping every copy byte-identical to the template, which would put an unfilled placeholder into fixtures and this repository's own `AGENTS.md`. Cost: the copies test renders the template with the name each copy uses instead of comparing bytes.
+
+## setup looks up `ce-code-review` during the prerequisite scan
+
+Decision: `cartonaut:setup` checks for `ce-code-review` in the same scan as the prerequisites, remembers the result and the exact name in the session's skill list, and reuses it when listing review skills.
+Reason: When the lookup lived only in the review-skill step, about one run in three declared a loaded `ce-code-review` "not installed", reproduced with the skill present in the session's skill list.
+Rejected: A name-matching rule in the review-skill step alone; it was tried and did not remove the failure. Cost: the scan has one non-blocking check.
 
 ## Evals grade meaning, and resumed-execution fixtures replace recorded histories
 
