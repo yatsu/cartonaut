@@ -129,7 +129,7 @@ The pins live in two places, and this README does not repeat them:
 - `scripts/vendor-upstream.sh`: `SP_VERSION` for Superpowers, and `CE_VERSION` and `CE_SHA` for Compound Engineering.
 - `.claude-plugin/marketplace.json`: the `ref` (tag) and `sha` (that tag's commit) of the Compound Engineering entry.
 
-The plugin's own version is in `.claude-plugin/plugin.json` and moves whenever a skill or the instruction text changes. The instruction text lives in your project, so after updating Cartonaut, a project set up with an earlier text replaces its `## cartonaut` section by hand with the current block above; `cartonaut:setup` reports which review skill an existing section names but never rewrites it. Version 0.1.1 changes the finish step (the last `design-decisions` call is unconditional) and how `plan` finds the work location.
+The plugin's own version is in `.claude-plugin/plugin.json` and moves whenever a skill or the instruction text changes. The instruction text lives in your project, so after updating Cartonaut, a project set up with an earlier text replaces its `## cartonaut` section by hand with the current block above; `cartonaut:setup` reports which review skill an existing section names but never rewrites it.
 
 To bump the Compound Engineering pin:
 

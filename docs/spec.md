@@ -54,7 +54,7 @@ The flow follows the Superpowers workflow, in two sessions.
 
 | File                                             | Single repository                                                           | Worktree set                                                                 |
 | ------------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| PLAN and TASKS                                   | `.cartonaut/` in the repository; decided by `cartonaut:plan`; not committed | The set directory; decided by `cartonaut:plan`; not committed                |
+| PLAN and TASKS                                   | `.cartonaut/` in the repository; decided by `cartonaut:plan`; not committed | The set directory; `.cartonaut/` is not used; decided by `cartonaut:plan`; not committed |
 | Plan workspace (ledger, briefs, review packages) | `<repository root>/.superpowers/sdd/<TASKS basename>/`                      | The same, in the repository whose working tree the executing session runs in |
 | Spec and decision record                         | Where the project's instructions say; committed; permanent                  | Where the project's instructions say; committed; permanent                   |
 
