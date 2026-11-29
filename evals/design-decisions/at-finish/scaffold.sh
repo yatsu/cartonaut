@@ -53,7 +53,6 @@ Parse arguments with a plain bash loop: `--shout` sets a flag, the first non-fla
 
 ## 5. Decisions left to the implementer
 - Exact loop/variable naming and the usage comment text.
-- Non-ASCII names may not upper-case under `tr`; acceptable, note it in a comment.
 
 ## 6. Exit criteria
 Manual runs show:
