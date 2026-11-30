@@ -1,6 +1,6 @@
 ---
 name: design-decisions
-description: Use during plan execution each time a task's review passes, and once more when execution completes (all tasks done, wrapping up or finishing up, with or without a ledger, even when the user said earlier in the work not to write records yet) before the plan's workspace is deleted, to move the decisions made so far (rulings in the ledger or in the conversation) into the project's design-decision record. The finish call is unconditional: this skill decides whether anything needs recording, so call it even when you think there is nothing to add.
+description: Use during plan execution each time a task's review passes, and once more when execution completes (all tasks done, wrapping up or finishing up, with or without a ledger, even when the user said earlier in the work not to write records yet) before the plan's workspace is deleted, to move the decisions made so far (rulings in the ledger or in the conversation) into the project's design-decision record. The finish call is unconditional, because this skill decides whether anything needs recording, so call it even when you think there is nothing to add.
 ---
 
 # cartonaut design-decisions
