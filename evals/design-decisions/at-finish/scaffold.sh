@@ -153,6 +153,18 @@ Rejected: Accepting it only as the first argument: it would break callers that a
 Decision: Extra positional arguments after the name are silently ignored rather than rejected.
 Reason: The PLAN says no other behavior changes, and today's script ignores them too.
 Rejected: Rejecting them with an error: it would change existing behavior. Cost: confusing output if callers pass two names.
+
+## --shout upper-cases with tr in a plain bash loop
+
+Decision: Parse arguments with a plain bash loop and upper-case the greeting with `tr '[:lower:]' '[:upper:]'`.
+Reason: The script must run on macOS's bash 3.2.
+Rejected: `getopts`: it cannot parse long options such as --shout. `${var^^}`: it needs bash 4. `awk` or `python`: heavier than a one-line change warrants. Cost: non-ASCII names may not upper-case.
+
+## Other -- options are not handled
+
+Decision: Only --shout is recognized; any other argument starting with -- is treated as the name, as before.
+Reason: The PLAN rules out other flags and other behavior changes.
+Rejected: Rejecting unknown options with an error: it would change existing behavior. Cost: a mistyped flag is greeted as a name.
 MD
 cat > docs/spec.md <<'MD'
 # greet spec
