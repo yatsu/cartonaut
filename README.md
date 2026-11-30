@@ -167,6 +167,8 @@ REPOS_DIR=/path/to/checkouts bash tests/vendor-upstream.test.sh
 
 `tests/pins.test.sh` checks that the Compound Engineering tag and commit agree in `.claude-plugin/marketplace.json` and `scripts/vendor-upstream.sh`.
 
+`tests/skill-frontmatter.test.sh` checks that every skill's frontmatter parses as strict YAML, which installers other than Claude Code, such as `npx skills add`, require.
+
 `tests/install/run.sh` installs the four plugins into a throwaway Claude Code config, so your own config and plugins are untouched. It first checks that GitHub has the pinned tag at the pinned commit. It prints SKIPPED and exits 0 only when claude is missing or GitHub cannot be reached; a wrong tag or commit, or any later install failure, is a FAIL.
 
 The tests below spend money, and need `vendor/` filled by `scripts/vendor-upstream.sh`.

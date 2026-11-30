@@ -156,6 +156,12 @@ Rejected: Changing only the delegation text, which leaves the call outside the c
 
 ## The plugin version moves whenever skill or delegation text changes
 
-Decision: A change to a skill or to the delegation text bumps the `version` in `.claude-plugin/plugin.json` in the same series of commits (0.1.1 for the finish call and the work-location rule). Projects that copied the delegation text replace their `## cartonaut` section by hand; the README's "Versions and upgrading" says so.
+Decision: A change to a skill or to the delegation text bumps the `version` in `.claude-plugin/plugin.json` in the same series of commits (0.1.1 for the finish call and the work-location rule, 0.1.2 for the strict-YAML frontmatter). Projects that copied the delegation text replace their `## cartonaut` section by hand; the README's "Versions and upgrading" says so.
 Reason: Claude Code decides whether an installed plugin has an update from the manifest version, so skill text that changes under an unchanged version never reaches existing installs. The delegation text lives in the project, not the plugin, and no skill rewrites it (see "The finish-time design-decisions call is unconditional"), so the version is also the signal for people to compare their section with the current block.
 Rejected: Leaving the version at 0.1.0 until a release. Having `setup` detect old sections. Cost: a manual bump with each behavior change, and no automatic migration of existing instruction files.
+
+## Skill frontmatter is strict YAML
+
+Decision: Each `SKILL.md` frontmatter is one-line `key: value` entries that parse as strict YAML, so an unquoted value holds no colon followed by a space and no space followed by `#`. `tests/skill-frontmatter.test.sh` checks this without a YAML parser and checks that each `name` matches its directory.
+Reason: Some environments cannot run `claude plugin install`, and there the skills are installed with tools such as `npx skills add`, which parse the frontmatter strictly and skip a skill they cannot read. Claude Code's own reader is lenient, so the plugin install and every eval passed while 0.1.1's design-decisions description ("unconditional: this skill decides") was unreadable to `npx skills add`.
+Rejected: Quoting every description. Folded block scalars (`>-`). Parsing with a YAML library in the test. Cost: a colon in a description has to be reworded, and the awk check is narrower than a real parser (it rejects multi-line values outright).

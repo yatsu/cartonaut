@@ -80,7 +80,7 @@ The pins are in `scripts/vendor-upstream.sh` (Superpowers, and Compound Engineer
 
 ## Tests and evals
 
-- Free checks: the `tests/*.test.sh` scripts (pins, the delegation copies, the README block, vendoring, and the finish-order verdict that `tests/delegation/run.sh` also uses) and `tests/install/run.sh`, which installs the plugins into a throwaway config.
+- Free checks: the `tests/*.test.sh` scripts (pins, the delegation copies, the README block, the skill frontmatter, vendoring, and the finish-order verdict that `tests/delegation/run.sh` also uses) and `tests/install/run.sh`, which installs the plugins into a throwaway config.
 - Paid scenario tests: `tests/delegation/run.sh` and `tests/e2e/single-repo.sh` run `claude -p` in throwaway fixtures. They need `vendor/` filled by the vendoring script, and run an unrestricted agent. The completion scenarios judge the finish order with that same verdict.
 - Evals: `evals/<skill>/<case>/` holds `claude plugin eval` cases per skill, plus routing cases. Judges grade meaning, not wording.
 

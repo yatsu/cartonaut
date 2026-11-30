@@ -24,6 +24,7 @@ When a second finding lands on the same piece of prose or the same check, stop p
 
 - Skills follow the Agent Skills format. They say what to do ("delegate to a subagent if one is available"), not which tool to call. Scripts are bash only.
 - A skill's `description` states when it fires, written as the condition an agent checks. Each behavior that must fire has an eval case that checks it fires and, where a neighboring request should not trigger it, one that checks it does not.
+- A skill's frontmatter is strict YAML: one-line `key: value` entries, and an unquoted value never holds a colon followed by a space or a space followed by `#`; reword it or quote the value. Installers other than Claude Code, such as `npx skills add`, use a strict parser and skip a skill they cannot read. `tests/skill-frontmatter.test.sh` checks it.
 - Every path through a skill ends in a written result, a hand-off, a question to the user, or a stop that names what is missing. A path that can run unattended does not end on a question.
 - A step that writes or commits says where, and that location comes from the project's instructions, existing documents or the user. A skill never picks a default location.
 - `cartonaut:setup`, and any step that edits an instruction file, changes nothing without the user's agreement. A missing prerequisite stops the skill before any edit.
