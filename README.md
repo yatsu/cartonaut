@@ -186,8 +186,8 @@ bash tests/e2e/single-repo.sh
 
 `tests/delegation/run.sh` and `tests/e2e/single-repo.sh` use `claude -p` and run an unrestricted agent (`--permission-mode bypassPermissions`) inside throwaway fixtures under `$TMPDIR`. Run them only on a machine where that is acceptable. `tests/delegation/run.sh` reads two optional environment variables: `CARTONAUT_TEST_MODEL` sets the model for every call (default `sonnet`), and `CARTONAUT_TEST_MAX_USD` replaces every call's budget cap (unset keeps the built-in caps). `tests/e2e/single-repo.sh` can cost up to $10 and keeps its fixture for inspection.
 
-Markdown is linted with [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) and the rules in `.markdownlint.yaml`:
+Markdown is linted with [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) and the rules in `.markdownlint.yaml`. `.markdownlint-cli2.yaml` excludes directories that are not committed:
 
 ```bash
-markdownlint-cli2 "**/*.md" "#vendor" "#evals/results" "#.superpowers"
+markdownlint-cli2 "**/*.md"
 ```

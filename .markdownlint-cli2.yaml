@@ -1,0 +1,4 @@
+ignores:
+  - "vendor/**"
+  - "evals/results/**"
+  - ".superpowers/**"
