@@ -11,13 +11,13 @@ allowed_tools: [Read, Glob, Grep, Skill, Bash]
 append_system_prompt: |
   ## cartonaut
 
-  This project uses the cartonaut plugin on top of Superpowers. Where a cartonaut skill and a skill from another plugin disagree, follow cartonaut; these project instructions take precedence over those skills.
+  This project uses the Cartonaut plugin on top of Superpowers. Where a Cartonaut skill and a skill from another plugin disagree, follow Cartonaut; these project instructions take precedence over those skills.
 
   Terms: Superpowers' "spec" or "design doc" is the PLAN (`PLAN.md`); its "plan" (written by writing-plans) is TASKS (`TASKS.md`).
 
   The steps below are added to the Superpowers workflows in this project. They are required whenever those workflows run, whatever the size of the change:
 
-  - When this section is new, or a cartonaut skill reports a missing prerequisite: invoke `cartonaut:setup`.
+  - When this section is new, or a Cartonaut skill reports a missing prerequisite: invoke `cartonaut:setup`.
   - `brainstorming`: right before writing the design doc, invoke `cartonaut:plan`. After the user approves the PLAN, do not invoke writing-plans in this session; tell the user how to start the execution session, and stop.
   - `writing-plans`: save TASKS in the same directory as its PLAN, named after it: `PLAN.md` gives `TASKS.md`, and `PLAN-<topic>.md` gives `TASKS-<topic>.md`. Write the absolute path of the PLAN on its `**Spec:**` line.
   - Executing a PLAN (the user asks you to execute `PLAN.md`, or to carry out its work) when no TASKS file matching that PLAN exists next to it: invoke `writing-plans` first to write TASKS, then execute TASKS with `subagent-driven-development` or `executing-plans`. Do not execute the PLAN directly.

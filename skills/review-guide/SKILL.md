@@ -3,7 +3,7 @@ name: review-guide
 description: Use when plan execution completes, after cartonaut:spec and before the final code review (or before reporting the work done when there is none), to tell the human which parts of the change they should read themselves and why.
 ---
 
-# cartonaut review-guide
+# Cartonaut review-guide
 
 Run this after spec, whatever the size of the change, and before the final whole-branch review (or before you report the work done when there is none). The guide must appear in chat as its own list. A human cannot read every line an agent wrote. This skill tells them where reading pays off, so their attention goes to the places where a reviewer's judgment matters most.
 

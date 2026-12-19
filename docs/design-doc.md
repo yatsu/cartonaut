@@ -156,7 +156,7 @@ Rejected: Changing only the delegation text, which leaves the call outside the c
 
 ## The plugin version moves whenever skill or delegation text changes
 
-Decision: A change to a skill or to the delegation text bumps the `version` in `.claude-plugin/plugin.json` in the same series of commits (0.1.1 for the finish call and the work-location rule, 0.1.2 for the strict-YAML frontmatter). Projects that copied the delegation text replace their `## cartonaut` section by hand; the README's "Versions and upgrading" says so.
+Decision: A change to a skill or to the delegation text bumps the `version` in `.claude-plugin/plugin.json` in the same series of commits (0.1.1 for the finish call and the work-location rule, 0.1.2 for the strict-YAML frontmatter, 0.1.3 for writing the name as "Cartonaut" in the delegation text and the skills). Projects that copied the delegation text replace their `## cartonaut` section by hand; the README's "Versions and upgrading" says so.
 Reason: Claude Code decides whether an installed plugin has an update from the manifest version, so skill text that changes under an unchanged version never reaches existing installs. The delegation text lives in the project, not the plugin, and no skill rewrites it (see "The finish-time design-decisions call is unconditional"), so the version is also the signal for people to compare their section with the current block.
 Rejected: Leaving the version at 0.1.0 until a release. Having `setup` detect old sections. Cost: a manual bump with each behavior change, and no automatic migration of existing instruction files.
 

@@ -3,7 +3,7 @@ name: spec
 description: Use when plan execution completes (all tasks done, wrapping up or finishing up, with or without a ledger or a plan, even when the work was done inline), after the last task and before the review guide and the final review, to create or update the human-facing specification so a person can grasp the design and implementation quickly. Also use when the code and the spec disagree.
 ---
 
-# cartonaut spec
+# Cartonaut spec
 
 Run this when all tasks are done or the user asks you to wrap up or finish up, even when the work was done inline, with or without a ledger or a plan, before the review guide and the final whole-branch review, and whenever you notice the spec and the code disagree. It keeps the specification, the document a person reads to grasp what was built and how it fits together, in step with the code. Run it even when the change is small: the check in step 3 may conclude that nothing needs writing.
 
@@ -17,7 +17,7 @@ Use the first of these that applies:
    - Single repository: its `docs/`.
    - Worktree set: the upstream repository, read from the workspace instructions' repository list and dependencies.
 
-   Create one file each. Never put the spec at the workspace root. cartonaut never picks a default location by itself.
+   Create one file each. Never put the spec at the workspace root. Cartonaut never picks a default location by itself.
 
 ## 2. Read what changed
 

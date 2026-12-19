@@ -3,9 +3,9 @@ name: plan
 description: Use right before brainstorming writes its design doc (the PLAN), to secure the work location and decide where the PLAN is saved, what it is named, and which sections it must have. Does not write the PLAN itself.
 ---
 
-# cartonaut plan
+# Cartonaut plan
 
-Run this once the user has approved the design and brainstorming is about to write the design doc, which cartonaut calls the PLAN. This skill decides three things: where the work happens, where the PLAN is saved and what it is called, and which sections it has. Brainstorming still writes the PLAN.
+Run this once the user has approved the design and brainstorming is about to write the design doc, which Cartonaut calls the PLAN. This skill decides three things: where the work happens, where the PLAN is saved and what it is called, and which sections it has. Brainstorming still writes the PLAN.
 
 ## 1. Classify the start directory
 
@@ -28,7 +28,7 @@ Do this before the PLAN is written, so the PLAN can name real paths.
 - Single repository: invoke `using-git-worktrees` now. It detects a worktree that already exists and then does nothing.
 - Worktree set: if the start directory is already an existing set for this work, use it. Otherwise create the set the way the project's instructions describe, which is the way §1 found when they define the location. If they describe no way, ask the user.
 
-cartonaut never creates worktrees itself.
+Cartonaut never creates worktrees itself.
 
 ## 3. Location and name
 

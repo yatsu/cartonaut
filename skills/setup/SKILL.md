@@ -1,11 +1,11 @@
 ---
 name: setup
-description: Use the first time cartonaut is used in a project, or when the project's CLAUDE.md or AGENTS.md has no "## cartonaut" section, or when the user asks to set up or check cartonaut. Checks that the required Superpowers skills are installed, asks which skill runs the final review, and proposes the instruction-file text cartonaut needs.
+description: Use the first time Cartonaut is used in a project, or when the project's CLAUDE.md or AGENTS.md has no "## cartonaut" section, or when the user asks to set up or check Cartonaut. Checks that the required Superpowers skills are installed, asks which skill runs the final review, and proposes the instruction-file text Cartonaut needs.
 ---
 
-# cartonaut setup
+# Cartonaut setup
 
-Check that cartonaut can work in this project, and propose the project instruction text it needs. Change nothing without the user's agreement.
+Check that Cartonaut can work in this project, and propose the project instruction text it needs. Change nothing without the user's agreement.
 
 ## 1. Prerequisites
 
@@ -33,7 +33,7 @@ The final review of a finished branch runs a review skill that the human chooses
 
 List the review skills available in this session, judged by name and description, always including `requesting-code-review` (Superpowers). Use the result of the section 1 check for `ce-code-review` instead of judging again. When it was found, list it first, mark it as recommended, and give the exact name found in the session. When it was not found, do not put it among the choices at all; the choices are only skills that can be used now. Instead, below the choices, say that it is recommended but not installed, give its install command, and say the user can install it and rerun setup, or pick another skill now:
 
-- `claude plugin install ce-code-review@cartonaut`. It comes from the `cartonaut` marketplace. Run `claude plugin marketplace list` (it changes nothing) to see whether `cartonaut` is listed and where it was added from. If it is not listed, put `claude plugin marketplace add <source>` first, where `<source>` is the git URL or local path of the cartonaut repository; if you cannot tell the source, say so and ask the user for it. Never invent a URL.
+- `claude plugin install ce-code-review@cartonaut`. It comes from the `cartonaut` marketplace. Run `claude plugin marketplace list` (it changes nothing) to see whether `cartonaut` is listed and where it was added from. If it is not listed, put `claude plugin marketplace add <source>` first, where `<source>` is the git URL or local path of the Cartonaut repository; if you cannot tell the source, say so and ask the user for it. Never invent a URL.
 
 Tell the user what a good review skill does, and accept whatever they pick:
 

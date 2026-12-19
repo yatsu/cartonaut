@@ -3,7 +3,7 @@
   "owner": {
     "name": "Masaki Yatsu"
   },
-  "description": "The cartonaut plugin plus the `ce-code-review` skill from Compound Engineering, pinned to compound-engineering-v3.38.3.",
+  "description": "The Cartonaut plugin plus the `ce-code-review` skill from Compound Engineering, pinned to compound-engineering-v3.38.3.",
   "plugins": [
     {
       "name": "cartonaut",

@@ -3,7 +3,7 @@ name: design-decisions
 description: Use during plan execution each time a task's review passes, and once more when execution completes (all tasks done, wrapping up or finishing up, with or without a ledger, even when the user said earlier in the work not to write records yet) before the plan's workspace is deleted, to move the decisions made so far (rulings in the ledger or in the conversation) into the project's design-decision record. The finish call is unconditional, because this skill decides whether anything needs recording, so call it even when you think there is nothing to add.
 ---
 
-# cartonaut design-decisions
+# Cartonaut design-decisions
 
 Run this each time a task's review passes and its completion is in the ledger, and once more when all tasks are done or the user asks you to wrap up, before the plan's workspace is deleted. When there is no ledger, still run it: the decisions are in the conversation. An earlier request to hold off on writing decision records, or other documentation, while implementing was about the implementation; wrapping up is the later moment it deferred to, so run it then. The finish call is unconditional: the caller does not judge whether there is anything to record, this skill does, so it runs even after a clean final review with no new rulings. It moves decisions out of the workspace, which is temporary, into the project's design-decision record, which is permanent.
 
@@ -37,7 +37,7 @@ Use the first of these that applies:
    - Single repository: its `docs/`.
    - Worktree set: the upstream repository, read from the workspace instructions' repository list and dependencies.
 
-   Create one file each. Never put the record at the workspace root. cartonaut never picks a default location by itself.
+   Create one file each. Never put the record at the workspace root. Cartonaut never picks a default location by itself.
 
 ## 5. Write and commit
 
