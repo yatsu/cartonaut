@@ -1,6 +1,6 @@
 # Agent Instructions
 
-This repository is Cartonaut, a Claude Code plugin of five skills that runs on top of Superpowers and, optionally, the Compound Engineering skill `ce-code-review`. The README says what it does and how to install and test it. [docs/concepts.md](docs/concepts.md) defines the terms, [docs/coding-standards.md](docs/coding-standards.md) holds the review criteria, and [docs/design-doc.md](docs/design-doc.md) records why things are the way they are.
+This repository is Cartonaut, a Claude Code plugin of five skills that runs on top of Superpowers and, optionally, the Compound Engineering skill `ce-code-review`. The README says what it does and how to install and test it. [docs/concepts.md](docs/concepts.md) defines the terms, [docs/coding-standards.md](docs/coding-standards.md) holds the review criteria, and [docs/design-doc.md](docs/design-doc.md) records the reasons behind the design.
 
 ## Documents
 
