@@ -194,6 +194,7 @@ bash tests/e2e/single-repo.sh
 - `tests/delegation/run.sh` reads two optional environment variables:
     - `CARTONAUT_TEST_MODEL` sets the model for every call (default `sonnet`).
     - `CARTONAUT_TEST_MAX_USD` replaces every call's budget cap (unset keeps the built-in caps).
+- `tests/delegation/run.sh` prints INCONCLUSIVE and exits 3 when nothing failed but a budget or turn limit ended `session2` before the agent reached an executing skill.
 - `tests/e2e/single-repo.sh` can cost up to $10 and keeps its fixture for inspection.
 
 Markdown is linted with [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) and the rules in `.markdownlint.yaml`. `.markdownlint-cli2.yaml` excludes directories that are not committed:

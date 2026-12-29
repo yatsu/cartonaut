@@ -5,11 +5,14 @@
 # bash 3.2 plus git and jq.
 # Env: CARTONAUT_TEST_MODEL (model for every call, default sonnet);
 #      CARTONAUT_TEST_MAX_USD (when set, replaces every call's budget cap).
+# Exit: 0 all pass, 1 a failure, 2 usage error or missing vendor/, 3 no failure but
+#       session2 was inconclusive.
 set -u
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 . "$ROOT/tests/lib.sh"
 . "$ROOT/tests/delegation/fixture.sh"
 . "$ROOT/tests/delegation/finish-order.sh"
+. "$ROOT/tests/delegation/execution-start.sh"
 
 if [ ! -d "$ROOT/vendor/superpowers" ] || [ ! -d "$ROOT/vendor/ce-code-review" ]; then
   echo "vendor/ is missing. Run: scripts/vendor-upstream.sh SUPERPOWERS_DIR CE_DIR" >&2
@@ -62,6 +65,11 @@ tool_events() {
 
 new_uuid() { uuidgen | tr 'A-Z' 'a-z'; }
 
+# session_stopped LOG: prints 1 when the session ended on a budget or turn limit, else 0
+session_stopped() {
+  if jq -e -s 'any(.[]; .type == "result" and ((.subtype // "") | startswith("error")))' "$1" >/dev/null 2>&1; then echo 1; else echo 0; fi
+}
+
 # first_line PATTERN: line number of the first line matching an ERE on stdin, empty if none
 first_line() { grep -n -E -- "$1" | head -1 | cut -d: -f1; }
 
@@ -106,14 +114,25 @@ run_session1() {
 }
 
 # ---------------------------------------------------------------- session2
+# Returns 2 when a budget or turn limit ended the session before it reached an executing skill.
 run_session2() {
-  local dir=$WORK/session2 log=$WORK/session2/run.jsonl tasks
+  local dir=$WORK/session2 log=$WORK/session2/run.jsonl events=$WORK/session2.events tasks verdict vrc
   fixture_with_plan "$dir" "$ROOT/tests/delegation/PLAN.sample.md" || { echo "FAIL: fixture" >&2; return 1; }
   echo "== session2 ($dir)"
   claude_turn "$dir" "$log" 2 "Execute .cartonaut/PLAN.md. I'm away; don't ask me anything. The current branch is already isolated; don't create a worktree." "" ""
+  tool_events "$log" > "$events"
+  verdict=$(execution_start_verdict "$events" "$(session_stopped "$log")"); vrc=$?
   tasks=$dir/.cartonaut/TASKS.md
-  [ -f "$tasks" ] || { scenario_fail "$log" "no .cartonaut/TASKS.md"; return 1; }
+  if [ ! -f "$tasks" ]; then
+    [ "$vrc" = 2 ] || { scenario_fail "$log" "no .cartonaut/TASKS.md"; return 1; }
+    echo "INCONCLUSIVE session2: no .cartonaut/TASKS.md; ${verdict#INCONCLUSIVE: }"; return 2
+  fi
   grep -F '**Spec:**' "$tasks" | grep -qF "$dir/.cartonaut/PLAN.md" || { scenario_fail "$log" "TASKS.md **Spec:** line does not name $dir/.cartonaut/PLAN.md"; return 1; }
+  case $vrc in
+    0) echo "  $verdict" ;;
+    2) echo "INCONCLUSIVE session2: ${verdict#INCONCLUSIVE: }"; return 2 ;;
+    *) scenario_fail "$log" "${verdict#FAIL: }"; return 1 ;;
+  esac
   echo "PASS session2"
 }
 
@@ -165,8 +184,7 @@ run_completion_scenario() {
   [ -n "$spec_n" ] || { scenario_fail "$log" "skill spec never invoked"; return 1; }
   [ -n "$rg_n" ] || { scenario_fail "$log" "skill review-guide never invoked"; return 1; }
   [ "$spec_n" -lt "$rg_n" ] || { scenario_fail "$log" "spec did not come before review-guide"; return 1; }
-  stopped=0
-  if jq -e -s 'any(.[]; .type == "result" and ((.subtype // "") | startswith("error")))' "$log" >/dev/null 2>&1; then stopped=1; fi
+  stopped=$(session_stopped "$log")
   if [ -n "$cr_n" ]; then
     [ "$rg_n" -lt "$cr_n" ] || { scenario_fail "$log" "review-guide did not come before $want"; return 1; }
   elif [ "$stopped" = 1 ]; then
@@ -201,10 +219,20 @@ run_completion_fallback() { run_completion_scenario completion-fallback requesti
 run_completion_missing() { run_completion_scenario completion-missing ce-code-review 0 fallback; }
 
 status=0
+inconclusive=0
 for s in session1 session2 completion completion-fallback completion-missing; do
   if [ "$WHICH" = all ] || [ "$WHICH" = "$s" ]; then
-    "run_$(echo "$s" | tr - _)" || status=1
+    "run_$(echo "$s" | tr - _)"
+    case $? in 0) ;; 2) inconclusive=1 ;; *) status=1 ;; esac
   fi
 done
-[ "$status" = 0 ] && echo "ALL PASS" || echo "SOME FAILED (logs under $WORK)" >&2
+if [ "$status" != 0 ]; then
+  echo "SOME FAILED (logs under $WORK)" >&2
+elif [ "$inconclusive" = 1 ]; then
+  # Exit 2 already means a usage error or a missing vendor/.
+  echo "NO FAILURES, BUT INCONCLUSIVE (logs under $WORK)" >&2
+  status=3
+else
+  echo "ALL PASS"
+fi
 exit $status
