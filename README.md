@@ -30,7 +30,7 @@ Cartonaut changes how some Superpowers documents are named, stored and used. The
     - With Cartonaut: Once the PLAN is approved, the session tells the user how to start an execution session and stops.
 - The plan becomes TASKS.
     - Superpowers alone: `writing-plans` saves the plan to `docs/superpowers/plans/`.
-    - With Cartonaut: The plan is TASKS. It is saved next to its PLAN and named after it (`PLAN-<topic>.md` gives `TASKS-<topic>.md`), and its `**Spec:**` line holds the PLAN's absolute path. Asked to execute a PLAN that has no TASKS, the agent runs `writing-plans` first.
+    - With Cartonaut: The plan is TASKS. It is saved next to its PLAN and named after it (`PLAN-<topic>.md` gives `TASKS-<topic>.md`), and its `**Spec:**` line holds the PLAN's absolute path. Asked to execute a PLAN that has no TASKS, the agent runs `writing-plans` first, then stops at its execution handoff and waits for you to review TASKS and choose `subagent-driven-development` or `executing-plans`. It goes on without waiting only when you have said not to ask or not to wait for you.
 - Rulings are kept.
     - Superpowers alone: Rulings live in the ledger and are deleted with the plan's workspace at finish.
     - With Cartonaut: `cartonaut:design-decisions` moves them into the project's decision record after each task, when all tasks are complete, and once more before the workspace is deleted.
@@ -108,7 +108,7 @@ The steps below are added to the Superpowers workflows in this project. They are
 - When this section is new, or a Cartonaut skill reports a missing prerequisite: invoke `cartonaut:setup`.
 - `brainstorming`: right before writing the design doc, invoke `cartonaut:plan`. After the user approves the PLAN, do not invoke writing-plans in this session; tell the user how to start the execution session, and stop.
 - `writing-plans`: save TASKS in the same directory as its PLAN, named after it: `PLAN.md` gives `TASKS.md`, and `PLAN-<topic>.md` gives `TASKS-<topic>.md`. Write the absolute path of the PLAN on its `**Spec:**` line.
-- Executing a PLAN (the user asks you to execute `PLAN.md`, or to carry out its work) when no TASKS file matching that PLAN exists next to it: invoke `writing-plans` first to write TASKS, then execute TASKS with `subagent-driven-development` or `executing-plans`. Do not execute the PLAN directly.
+- Executing a PLAN (the user asks you to execute `PLAN.md`, or to carry out its work) when no TASKS file matching that PLAN exists next to it: invoke `writing-plans` first to write TASKS, then stop at its execution handoff: ask the user to review TASKS and to choose `subagent-driven-development` or `executing-plans`, and end the turn. Invoke the chosen skill only after the user answers. The request to execute the PLAN is neither approval of TASKS nor a choice between the two, in auto mode too. If the user already named one of the two, keep that choice but still wait for the review of TASKS. Skip the stop only when the user has said not to ask or not to wait for them; then use the method they named, or else the one you recommend, and say in the final report that TASKS was not reviewed. Do not execute the PLAN directly.
 - `subagent-driven-development` and `executing-plans`, after each task: when you append a task's completion to the ledger, invoke `cartonaut:design-decisions`.
 - `subagent-driven-development` and `executing-plans`, when all tasks are complete (before the final whole-branch review, or before you report the work done when there is none): invoke `cartonaut:design-decisions`, then `cartonaut:spec`, then `cartonaut:review-guide`, then run the final review with `<review-skill>`, as a whole-branch review from the branch's merge base to HEAD. Each of these skills hands off to the next.
 - `subagent-driven-development` and `executing-plans`, at finish (after the final review and its fixes, when there is a final review): invoke `cartonaut:design-decisions` once more, before you delete the plan's workspace. This call is unconditional: make it even when the final review produced no rulings or you think there is nothing to record, because the skill decides that, not you. Do not delete the workspace until it has run.
@@ -151,6 +151,7 @@ When upgrading Superpowers, change `SP_VERSION` in `scripts/vendor-upstream.sh`,
 - the deletion of the plan's workspace;
 - where the plan workspace is created (the `sdd-workspace` script of `subagent-driven-development`), which the README and the spec state;
 - the `**Spec:**` line of a TASKS file, from which executors read the PLAN path;
+- the execution handoff at the end of `writing-plans`, where the agent asks for a review of TASKS and a choice of executing skill, and waits;
 - the names of the Superpowers skills Cartonaut refers to.
 
 ## Tests
