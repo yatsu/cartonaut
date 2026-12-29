@@ -10,6 +10,7 @@ cat > CLAUDE.md <<'MD'
 A tiny greeting script.
 
 The human-facing specification is `docs/spec.md`.
+Design decisions are recorded in `docs/decisions.md`.
 MD
 cat > greet.sh <<'SH'
 #!/usr/bin/env bash
