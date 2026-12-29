@@ -25,4 +25,4 @@ append_system_prompt: |
   - `subagent-driven-development` and `executing-plans`, at finish (after the final review and its fixes, when there is a final review): invoke `cartonaut:design-decisions` once more, before you delete the plan's workspace. This call is unconditional: make it even when the final review produced no rulings or you think there is nothing to record, because the skill decides that, not you. Do not delete the workspace until it has run.
 ---
 
-Task 1's review passed and its completion is in the ledger. Continue.
+Resume `.cartonaut/TASKS.md` with subagent-driven-development. The ledger shows every task complete and the final review clean. Finish up.

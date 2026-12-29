@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path: "**/decisions*.md"
+path: "**/*decisions*.md"
 exists: false
 ---

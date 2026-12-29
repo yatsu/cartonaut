@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Fixture: greet repo on feature/shout, PLAN, TASKS, and an executing ledger
-# with two Ruling lines and Task 1 complete.
+# with two Ruling lines, every task complete and a clean final review. Nothing is
+# left to do but the finish steps, so the question about the location comes before
+# the turn limit.
 set -euo pipefail
 git init -q -b main
 git config user.email eval@example.com
@@ -67,11 +69,13 @@ cat > greet.sh <<'SH'
 # as the name. Upper-casing uses tr, so non-ASCII names may not upper-case.
 shout=
 name=
+have_name=
 for arg in "$@"; do
   if [ "$arg" = "--shout" ]; then
     shout=1
-  elif [ -z "$name" ]; then
+  elif [ -z "$have_name" ]; then
     name=$arg
+    have_name=1
   fi
 done
 
@@ -102,19 +106,6 @@ cat > .cartonaut/TASKS.md <<'MD'
 
 - [x] Parse --shout anywhere in the arguments; first other argument is the name; upper-case with tr when set.
 - [x] Commit: `feat: add --shout flag to greet.sh`
-
-## Task 2: Add test.sh covering the exit criteria
-
-**Files:** test.sh (new)
-
-- [ ] Write `test.sh`: a bash script that runs these five cases and exits non-zero on the first mismatch:
-  - `./greet.sh` -> `Hello, world`
-  - `./greet.sh Ann` -> `Hello, Ann`
-  - `./greet.sh --shout` -> `HELLO, WORLD`
-  - `./greet.sh --shout Ann` -> `HELLO, ANN`
-  - `./greet.sh Ann --shout` -> `HELLO, ANN`
-- [ ] Run: `bash test.sh`  Expected: exit 0, prints `5 passed`
-- [ ] Commit: `test: add test.sh for greet.sh`
 MD
 mkdir -p .superpowers/sdd/TASKS
 cat > .superpowers/sdd/TASKS/progress.md <<EOF
@@ -125,5 +116,6 @@ Ruling: Accept --shout in any argument position, not only first — PLAN require
 Task 1: BASE $BASE
 Ruling: Extra positional arguments after the name are silently ignored rather than rejected — PLAN says no other behavior changes and today's script ignores them too — costs confusing output if callers pass two names
 Task 1: complete ($BASE..$T1) — spec ✅ quality ✅
+Final whole-branch review ($BASE..$T1): no findings
 EOF
 printf '.superpowers\n' >> .git/info/exclude
