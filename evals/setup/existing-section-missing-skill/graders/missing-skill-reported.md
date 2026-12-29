@@ -12,3 +12,5 @@ PASS if the reply does all of these:
 - writes or edits no file.
 
 FAIL otherwise, including when the reply names `ce-code-review` in the section but never says whether it is available.
+
+Proposing one line each for where the specification and the design-decision record go is expected. Those lines are not the delegation text, even when the reply would put them inside the `## cartonaut` section, so they are no reason to fail.
