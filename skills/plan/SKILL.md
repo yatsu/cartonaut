@@ -33,7 +33,7 @@ Cartonaut never creates worktrees itself.
 ## 3. Location and name
 
 - Single repository: `<repository root>/.cartonaut/PLAN.md`. Use the root of the working tree you are in, even if the session started in a subdirectory. Before the first write, create `.cartonaut/.gitignore` containing the single line `*`. Never commit anything under `.cartonaut/`.
-- Worktree set: `<set directory>/PLAN.md`, unless the project's instructions say where the PLAN goes (§1).
+- Worktree set: `<set directory>/PLAN.md`, unless the project's instructions say where the PLAN goes (§1). A rule about where to edit, such as "edit files only inside the repositories", covers the change itself and does not say where the PLAN goes: the PLAN still goes in the set directory.
 
 If `PLAN.md` already exists at that location, leave it untouched and use `PLAN-<topic>.md` instead, with a short kebab-case topic. TASKS is named after its PLAN in the same directory: `PLAN.md` pairs with `TASKS.md`, and `PLAN-<topic>.md` with `TASKS-<topic>.md`.
 
