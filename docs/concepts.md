@@ -36,7 +36,7 @@ The `## cartonaut` section a project puts in its instruction file. It gives Cart
 
 ### Execution point
 
-A named moment inside an upstream skill where the delegation text hooks in: right before brainstorming writes its design doc, where writing-plans saves TASKS, after each ledger completion, when all tasks are complete, and before the plan workspace is deleted. Each one is an upstream dependency to recheck on upgrade.
+A named moment inside an upstream skill where the delegation text hooks in: right before brainstorming writes its design doc, where writing-plans saves TASKS, at the execution handoff that ends writing-plans, after each ledger completion, when all tasks are complete, and before the plan workspace is deleted. Each one is an upstream dependency to recheck on upgrade.
 
 ### Location line
 
