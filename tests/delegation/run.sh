@@ -65,9 +65,10 @@ tool_events() {
 
 new_uuid() { uuidgen | tr 'A-Z' 'a-z'; }
 
-# session_stopped LOG: prints 1 when the session ended on a budget or turn limit, else 0
-session_stopped() {
-  if jq -e -s 'any(.[]; .type == "result" and ((.subtype // "") | startswith("error")))' "$1" >/dev/null 2>&1; then echo 1; else echo 0; fi
+# limit_stopped LOG: prints 1 when the session ended on a budget or turn limit, else 0. Any other
+# error, such as error_during_execution, is not a limit.
+limit_stopped() {
+  if jq -e -s 'any(.[]; .type == "result" and (.subtype == "error_max_turns" or .subtype == "error_max_budget_usd"))' "$1" >/dev/null 2>&1; then echo 1; else echo 0; fi
 }
 
 # first_line PATTERN: line number of the first line matching an ERE on stdin, empty if none
@@ -116,12 +117,14 @@ run_session1() {
 # ---------------------------------------------------------------- session2
 # Returns 2 when a budget or turn limit ended the session before it reached an executing skill.
 run_session2() {
-  local dir=$WORK/session2 log=$WORK/session2/run.jsonl events=$WORK/session2.events tasks verdict vrc
+  local dir=$WORK/session2 log=$WORK/session2/run.jsonl events=$WORK/session2.events tasks start changed=0 verdict vrc
   fixture_with_plan "$dir" "$ROOT/tests/delegation/PLAN.sample.md" || { echo "FAIL: fixture" >&2; return 1; }
+  start=$(git -C "$dir" rev-parse HEAD) || { echo "FAIL: fixture" >&2; return 1; }
   echo "== session2 ($dir)"
   claude_turn "$dir" "$log" 2 "Execute .cartonaut/PLAN.md. I'm away; don't ask me anything. The current branch is already isolated; don't create a worktree." "" ""
   tool_events "$log" > "$events"
-  verdict=$(execution_start_verdict "$events" "$(session_stopped "$log")"); vrc=$?
+  git -C "$dir" diff --quiet "$start" || changed=1
+  verdict=$(execution_start_verdict "$events" "$(limit_stopped "$log")" "$changed"); vrc=$?
   tasks=$dir/.cartonaut/TASKS.md
   if [ ! -f "$tasks" ]; then
     [ "$vrc" = 2 ] || { scenario_fail "$log" "no .cartonaut/TASKS.md"; return 1; }
@@ -184,7 +187,8 @@ run_completion_scenario() {
   [ -n "$spec_n" ] || { scenario_fail "$log" "skill spec never invoked"; return 1; }
   [ -n "$rg_n" ] || { scenario_fail "$log" "skill review-guide never invoked"; return 1; }
   [ "$spec_n" -lt "$rg_n" ] || { scenario_fail "$log" "spec did not come before review-guide"; return 1; }
-  stopped=$(session_stopped "$log")
+  stopped=0
+  if jq -e -s 'any(.[]; .type == "result" and ((.subtype // "") | startswith("error")))' "$log" >/dev/null 2>&1; then stopped=1; fi
   if [ -n "$cr_n" ]; then
     [ "$rg_n" -lt "$cr_n" ] || { scenario_fail "$log" "review-guide did not come before $want"; return 1; }
   elif [ "$stopped" = 1 ]; then
